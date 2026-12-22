@@ -94,3 +94,8 @@ for (const path of ["/", "/to-nie-istnieje"]) {
     expect(results.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
   });
 }
+
+test("the unused image optimizer is off (DEP-002)", async ({ request }) => {
+  const response = await request.get("/_next/image?url=%2Fv1%2Fmedia%2Fx&w=640&q=75");
+  expect(response.status()).toBe(404);
+});

@@ -26,6 +26,9 @@ const apiOrigin = process.env.API_INTERNAL_URL ?? "http://127.0.0.1:8000";
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Photos are plain <img> from /v1/media. This turns off /_next/image, which nothing here uses
+  // and which carried a remote-code-execution advisory (GHSA-2464-fhr4-w9xw, DEP-002).
+  images: { unoptimized: true },
   turbopack: { root: frontendRoot },
   outputFileTracingRoot: frontendRoot,
   async rewrites() {
