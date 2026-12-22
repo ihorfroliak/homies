@@ -16,10 +16,10 @@ advisory. Transitive fixes come from npm audit fix, limited to releases publishe
 2026-12-08. The unused /_next/image endpoint, subject of GHSA-2464-fhr4-w9xw, is turned off.
 No application behaviour, API or schema change.
 
-## Not in scope: Python pins
+## Python pins
 
-pip-audit also reports filelock 4.2.1, dnspython 2.9.0 and pillow 13.0.0 in
-backend/constraints.txt. That file must be rebuilt in the Python 3.12 image, not edited by hand,
-so it waits for Docker. pillow has no fixed release; the advisory is in ImageMath, which
-backend/app does not use. An audit exception is a founder decision. Until both are done the
-backend CI job is expected to fail its dependency audit, on main as well.
+filelock 4.2.1 to 4.3.3 and dnspython 2.9.0 to 2.9.2, installed in the Python 3.12.15 image whose
+packages matched all 70 pins; only these two changed and pip check is clean. pillow 13.0.0 has one
+advisory (GHSA-rr9w-vmjp-9cg9, ImageMath) and no fixed release. The founder approved a temporary
+CI exception on 2026-12-22. It names that one advisory, and a test fails if the application starts
+using ImageMath. Remove it with the first fixed Pillow release.

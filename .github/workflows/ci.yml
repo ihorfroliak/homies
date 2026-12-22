@@ -158,7 +158,11 @@ jobs:
         # exactly constraints.txt: every pin as written, no resolution
         # (--no-deps --disable-pip), and not the runner's own toolchain (the
         # D-26 lesson). The step above proves the environment equals the pins.
-        run: python -m pip_audit -r constraints.txt --no-deps --disable-pip --progress-spinner off
+        # One exception, founder-approved 2026-12-22 (DEP-002): GHSA-rr9w-vmjp-9cg9,
+        # Pillow ImageMath, no fixed release yet. The app never uses ImageMath and
+        # tests/test_dependency_audit_exception.py fails if it starts to.
+        # Remove it with the first fixed Pillow release.
+        run: python -m pip_audit -r constraints.txt --no-deps --disable-pip --progress-spinner off --ignore-vuln GHSA-rr9w-vmjp-9cg9
       - name: Dependency audit inspects the pins it is given (canary)
         working-directory: backend
         # A deliberately old, vulnerable pin that is never installed. The step
