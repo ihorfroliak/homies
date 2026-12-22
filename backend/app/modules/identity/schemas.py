@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 
 class RegisterRequest(BaseModel):
@@ -27,9 +27,32 @@ class TokenPair(BaseModel):
     expires_in: int
 
 
+class CodeStart(BaseModel):
+    """Exactly one of the two: where the sign-in code goes."""
+
+    email: EmailStr | None = None
+    phone: str | None = Field(default=None, max_length=16, pattern=r"^\+[1-9]\d{7,14}$")
+
+    @model_validator(mode="after")
+    def exactly_one(self) -> "CodeStart":
+        if (self.email is None) == (self.phone is None):
+            raise ValueError("give an email or a phone, not both")
+        return self
+
+
+class CodeConfirm(CodeStart):
+    code: str = Field(pattern=r"^[0-9]{6}$")
+    # Used only when the code opens a new account.
+    full_name: str = Field(default="", max_length=200)
+
+
+class CodeTokens(TokenPair):
+    created: bool
+
+
 class UserOut(BaseModel):
     id: str
-    email: EmailStr
+    email: EmailStr | None
     full_name: str
     role: str
     # Only ever the caller's own record (/me), so returning the number is not a

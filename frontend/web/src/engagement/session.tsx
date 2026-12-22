@@ -4,9 +4,10 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { ApiError } from "@/api/errors";
 import { api } from "./api";
 import { trackEngagement } from "./analytics";
+import { CodeSignIn } from "./code-sign-in";
 import { e } from "./copy";
 import { readIntent, safeIntent, writeIntent, type Intent } from "./intent";
-import { ErrorNotice, Modal, styles, useCountdown } from "./ui";
+import { currentControl, ErrorNotice, Modal, styles, useCountdown } from "./ui";
 export interface SessionUser { id: string; name: string; phoneVerified: boolean; emailVerified: boolean }
 interface Session { authenticated: boolean; user?: SessionUser }
 type IntentInput = Omit<Intent, "created_at" | "initiator_id"> & { initiator_id?: string };
@@ -37,7 +38,7 @@ export function EngagementProvider({ children }: { children: ReactNode }) {
   const ensure = useCallback((input: IntentInput, force = false): Promise<boolean> => {
     if (session?.authenticated && !force) return Promise.resolve(true);
     resolve.current?.(false);
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
+    const opener = currentControl();
     if (opener && !opener.id) opener.id = `intent-${crypto.randomUUID()}`;
     const pending: Intent = { ...input, initiator_id: input.initiator_id ?? opener?.id ?? "engagement-status", created_at: Date.now() };
     writeIntent(pending); setIntent(pending); trackEngagement("auth_interrupted", { intent: input.action });
@@ -98,6 +99,7 @@ export function AuthForm({ registration = false, onSuccess }: { registration?: b
   const [error, setError] = useState<unknown>();
   const [pending, setPending] = useState(false);
   const [exists, setExists] = useState(false);
+  const [withPassword, setWithPassword] = useState(false);
   const wait = useCountdown(error);
   useEffect(() => { if (register) trackEngagement("signup_started", { intent: "account" }); }, [register]);
   async function submit(event: FormEvent) {
@@ -112,6 +114,7 @@ export function AuthForm({ registration = false, onSuccess }: { registration?: b
     finally { setPending(false); }
   }
   if (session.user && !onSuccess) return <p role="status">{e.authDone} <Link href="/zapisane">{e.saved}</Link></p>;
+  if (!withPassword) return <CodeSignIn email={email} onEmail={setEmail} onPassword={() => setWithPassword(true)} onSuccess={onSuccess} />;
   return <form onSubmit={submit} className={styles.form} aria-busy={pending}>
     <div className={styles.actions}><button type="button" className="btn" aria-pressed={!register} onClick={() => setRegister(false)}>{e.login}</button><button type="button" className="btn" aria-pressed={register} onClick={() => setRegister(true)}>{e.register}</button></div>
     {exists && <p role="status">{e.registerConflict}</p>}
@@ -120,6 +123,7 @@ export function AuthForm({ registration = false, onSuccess }: { registration?: b
     {register && <label>{e.name}<input autoComplete="name" value={name} onChange={event => setName(event.target.value)} maxLength={200} /></label>}
     {error instanceof ApiError && error.status === 401 ? <p role="alert">{e.authFailed}</p> : <ErrorNotice error={error} />}
     <button className="btn btn--primary" disabled={pending || wait > 0}>{pending ? e.loading : register ? e.register : e.login}</button>
+    <div className={styles.links}><button type="button" className={styles.textButton} onClick={() => setWithPassword(false)}>{e.useCode}</button></div>
   </form>;
 }
 export function RequireSession({ children }: { children: ReactNode }) {

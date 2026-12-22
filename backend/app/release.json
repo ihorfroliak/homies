@@ -1,14 +1,14 @@
 {
   "manifest_version": 1,
-  "release": "BP-5 — immutable viewing cancellation source",
-  "schema_head": "23e89acb98b4",
-  "minimum_schema": "23e89acb98b4",
-  "maximum_schema": "23e89acb98b4",
-  "schema_transition": "BARRIER",
+  "release": "AUTH-001 — sign-in codes and phone-only accounts",
+  "schema_head": "5b1d9e7c3a42",
+  "minimum_schema": "5b1d9e7c3a42",
+  "maximum_schema": "5b1d9e7c3a42",
+  "schema_transition": "EXPAND",
   "rollback_to_previous": "BLOCKED",
-  "rollback_note": "ROLLBACK BLOCKED. BP-5 requires a valid immutable source for every new cancellation. The previous BP-10 writer omits it, so its cancellation writes fail the new CHECK: BARRIER, not merely additive EXPAND. Migrate first under the existing --allow-barrier maintenance procedure; no deployment is authorized. Historical cancellations without authoritative attribution alone retain a sealed legacy exception. BP-10 remains historically EXPAND/BLOCKED, and its duplicate-send protection, BB-11 all-serving-instances gate and TASK-015 safety barriers remain mandatory. Recovery is forward repair only.",
+  "rollback_note": "ROLLBACK BLOCKED. AUTH-001 opens accounts without an e-mail; the previous BP-5 release cannot serialize them and offers those people no way to sign in. BP-5 remains historically BARRIER/BLOCKED (immutable cancellation source), and BP-10's duplicate-send protection, the BB-11 all-serving-instances gate and the TASK-015 safety barriers remain mandatory. No deployment is authorized. Recovery is forward repair only.",
   "previous_release": {
-    "id": "BP-10",
-    "schema_head": "11d778ab87a3"
+    "id": "BP-5",
+    "schema_head": "23e89acb98b4"
   }
 }

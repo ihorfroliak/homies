@@ -76,6 +76,7 @@ describe("real EngagementProvider auth intents", () => {
     mount({ onResume: done }); await waitFor(() => expect(identity()).toHaveTextContent("anonymous"));
     const opener = screen.getByRole("button", { name: "Start message" }); opener.focus(); fireEvent.click(opener);
     const dialog = await screen.findByRole("dialog"); expect(within(dialog).getByLabelText("E-mail")).toHaveFocus();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Mam hasło" }));
     fireEvent.change(within(dialog).getByLabelText("E-mail"), { target: { value: "synthetic@example.com" } });
     fireEvent.change(within(dialog).getByLabelText("Hasło"), { target: { value: "Synthetic-password!" } });
     fireEvent.submit(within(dialog).getByLabelText("Hasło").closest("form")!);

@@ -139,6 +139,8 @@ class Settings(BaseSettings):
     # Sized for a person looking for a flat, not for a business: viewings are
     # arranged a handful at a time. Raise it only against evidence of real
     # tenants hitting it, never to unblock a single complaint.
+    # AUTH-001: countries that may receive a sign-in SMS (E.164 prefixes).
+    sign_in_phone_prefixes: str = "+48,+380"
     contact_reveal_daily_quota: int = 20
     # New conversations one account may start per rolling 24 hours. Messaging
     # needs no verified phone, which makes it the cheapest channel for

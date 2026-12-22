@@ -5,6 +5,17 @@ import { api } from "./api";
 import { e, errorCopy } from "./copy";
 import styles from "./engagement.module.css";
 
+/** Safari does not focus a button that is clicked, so the element to return to
+ * after a dialog is remembered from the click itself. */
+let clicked: HTMLElement | undefined;
+if (typeof document !== "undefined") document.addEventListener("click", (event) => {
+  clicked = event.target instanceof Element ? event.target.closest<HTMLElement>("button, a[href]") ?? undefined : undefined;
+}, true);
+export function currentControl(): HTMLElement | undefined {
+  const active = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
+  if (active?.matches("button, a[href], input, textarea, select, summary")) return active;
+  return clicked?.isConnected ? clicked : active;
+}
 export function Modal({ title, children, onClose, initialFocus }: { title: string; children: ReactNode; onClose: () => void; initialFocus?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   const close = useRef(onClose);
@@ -12,7 +23,7 @@ export function Modal({ title, children, onClose, initialFocus }: { title: strin
   useEffect(() => { close.current = onClose; }, [onClose]);
   useEffect(() => {
     const dialog = ref.current;
-    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
+    const opener = currentControl();
     dialog?.showModal();
     const field = initialFocus ? dialog?.querySelector<HTMLElement>(initialFocus) : undefined;
     field?.focus();

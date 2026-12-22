@@ -19,6 +19,7 @@ afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.restoreAllMocks()});
 async function flushFrames(){await act(async()=>{for(const cb of frames.splice(0))cb(performance.now())})}
 async function login() {
  const dialog=screen.getByRole('dialog',{name:e.authRequired});
+ fireEvent.click(within(dialog).getByRole('button',{name:e.usePassword}));
  fireEvent.change(within(dialog).getByLabelText(e.email),{target:{value:'synthetic@example.com'}});
  fireEvent.change(within(dialog).getByLabelText(e.password),{target:{value:'Synthetic-password!'}});
  fireEvent.submit(within(dialog).getByLabelText(e.password).closest('form')!);

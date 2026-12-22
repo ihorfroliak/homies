@@ -25,7 +25,9 @@ class User(Base):
     __tablename__ = "users"
 
     id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
-    email: Mapped[str] = mapped_column(String(255), unique=True, index=True)
+    # NULL for an account opened with a phone (AUTH-001); ck_users_reachable
+    # keeps at least one of e-mail and phone.
+    email: Mapped[str | None] = mapped_column(String(255), unique=True, index=True, nullable=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     full_name: Mapped[str] = mapped_column(String(255), default="")
     role: Mapped[str] = mapped_column(String(16), default="guest")  # guest | host | admin
@@ -45,7 +47,10 @@ class User(Base):
     # A unique *index* rather than a column constraint: it is named the same on
     # both sides, so autogenerate never proposes to "fix" it. NULLs stay
     # non-unique, which is what lets every unverified account coexist.
-    __table_args__ = (Index("uq_users_phone", "phone", unique=True),)
+    __table_args__ = (
+        Index("uq_users_phone", "phone", unique=True),
+        CheckConstraint("email IS NOT NULL OR phone IS NOT NULL", name="ck_users_reachable"),
+    )
 
 
 class HostProfile(Base):
@@ -105,6 +110,27 @@ class VerificationCode(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
 
     __table_args__ = (Index("ix_verification_codes_user_channel", "user_id", "channel"),)
+
+
+class SignInCode(Base):
+    """A one-time sign-in code, keyed by where it was sent: there may be no
+    account yet (AUTH-001, app/modules/identity/sign_in.py)."""
+
+    __tablename__ = "sign_in_codes"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=lambda: str(uuid4()))
+    channel: Mapped[str] = mapped_column(String(8))  # email | phone
+    destination: Mapped[str] = mapped_column(String(255))
+    code_hash: Mapped[str] = mapped_column(String(64))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    consumed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+    __table_args__ = (
+        CheckConstraint("channel IN ('email', 'phone')", name="ck_sign_in_codes_channel"),
+        Index("ix_sign_in_codes_destination", "channel", "destination"),
+    )
 
 
 # --- Legal parties (Domain Schema v1 §16–§17) ---------------------------------

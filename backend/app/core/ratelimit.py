@@ -81,6 +81,8 @@ MESSAGE_WRITE = Policy("message_write", capacity=30, refill_per_second=0.5)
 # tight bucket and fail-CLOSED — if the limiter is unavailable, not sending is
 # an inconvenience, sending without a ceiling is a bill.
 VERIFY_SEND = Policy("verify_send", capacity=3, refill_per_second=0.005, on_store_failure="closed")
+# AUTH-001, per IP; each destination also has its own VERIFY_SEND budget.
+AUTH_CODE_SEND = Policy("auth_code_send", capacity=6, refill_per_second=0.02, on_store_failure="closed")
 VERIFY_CONFIRM = Policy(
     "verify_confirm", capacity=10, refill_per_second=0.05, on_store_failure="closed"
 )
@@ -281,6 +283,8 @@ def resolve_policy(method: str, path: str) -> Policy | None:
         return AUTH_LOGIN_IP
     if path.startswith("/v1/auth/register"):
         return AUTH_REGISTER
+    if path.startswith("/v1/auth/code"):
+        return VERIFY_CONFIRM if path.endswith("/confirm") else AUTH_CODE_SEND
     if path.startswith("/v1/auth/refresh"):
         return AUTH_REFRESH
     if path.startswith("/v1/admin"):

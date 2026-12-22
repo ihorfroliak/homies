@@ -17,6 +17,7 @@ function fixture(info: TestInfo): Fixture {
 const fresh = (): Account => ({ email: `journey-${randomUUID()}@example.com`, password: `Fictional-${randomUUID()}!` });
 async function credentials(page: Page, account: Account, register = false) {
   const form = page.locator("dialog[open] form").or(page.locator("main form"));
+  await form.getByRole("button", { name: "Mam hasło", exact: true }).click();
   if (register) await form.getByRole("button", { name: "Utwórz konto", exact: true }).first().click();
   await form.getByLabel("E-mail", { exact: true }).fill(account.email);
   await form.getByLabel("Hasło", { exact: true }).fill(account.password);

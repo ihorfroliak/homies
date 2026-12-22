@@ -130,7 +130,10 @@ test("listing detail: costs, facts, freshness wording, privacy note", async ({ p
   await expect(page.getByText("Lokalizacja przybliżona — dokładny adres zna tylko właściciel.")).toBeVisible();
   const html = await page.content();
   expect(html).not.toMatch(/ul\. (Fikcyjna|Testowa|Wzorcowa|Robocza)/); // the street never reaches the public page
-  expect(await page.locator('meta[name="robots"]').getAttribute("content")).toContain("noindex");
+  // WebKit keeps the previous page's tag after a client navigation: every one must say noindex.
+  const robots = await page.locator('meta[name="robots"]').evaluateAll((tags) => tags.map((tag) => tag.getAttribute("content")));
+  expect(robots.length).toBeGreaterThan(0);
+  for (const content of robots) expect(content).toContain("noindex");
   await axe(page);
 });
 

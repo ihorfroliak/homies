@@ -21,6 +21,7 @@ function fixtures(info: TestInfo): Fixtures {
 }
 async function login(page: Page, account: Account) {
   await page.goto("/logowanie");
+  await page.getByRole("button", { name: "Mam hasło", exact: true }).click();
   await page.getByLabel("E-mail", { exact: true }).fill(account.email);
   await page.getByLabel("Hasło", { exact: true }).fill(account.password);
   await page.locator("form").getByRole("button", { name: "Zaloguj się", exact: true }).last().click();

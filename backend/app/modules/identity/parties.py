@@ -43,7 +43,7 @@ def personal_party(db: Session, user: User) -> LegalParty:
         with db.begin_nested():
             party = LegalParty(
                 party_type="PERSON",
-                display_name=user.full_name or user.email,
+                display_name=user.full_name or user.email or "Użytkownik Homies",
             )
             db.add(party)
             db.flush()

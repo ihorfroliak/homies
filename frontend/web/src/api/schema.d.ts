@@ -411,6 +411,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/code/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Code Sign In
+         * @description Exchange the code for a session. One answer for every bad code: wrong,
+         *     expired, used up or never sent.
+         */
+        post: operations["confirm_code_sign_in_v1_auth_code_confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/auth/code/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Start Code Sign In
+         * @description Send a one-time code that signs in, or opens an account (AUTH-001).
+         *
+         *     The answer is the same whether or not an account exists.
+         */
+        post: operations["start_code_sign_in_v1_auth_code_start_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/auth/login": {
         parameters: {
             query?: never;
@@ -2218,6 +2261,46 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** CodeConfirm */
+        CodeConfirm: {
+            /** Code */
+            code: string;
+            /** Email */
+            email?: string | null;
+            /**
+             * Full Name
+             * @default
+             */
+            full_name: string;
+            /** Phone */
+            phone?: string | null;
+        };
+        /**
+         * CodeStart
+         * @description Exactly one of the two: where the sign-in code goes.
+         */
+        CodeStart: {
+            /** Email */
+            email?: string | null;
+            /** Phone */
+            phone?: string | null;
+        };
+        /** CodeTokens */
+        CodeTokens: {
+            /** Access Token */
+            access_token: string;
+            /** Created */
+            created: boolean;
+            /** Expires In */
+            expires_in: number;
+            /** Refresh Token */
+            refresh_token: string;
+            /**
+             * Token Type
+             * @default bearer
+             */
+            token_type: string;
+        };
         /** ContactRevealOut */
         ContactRevealOut: {
             /** Contact Phone */
@@ -3907,11 +3990,8 @@ export interface components {
         };
         /** UserOut */
         UserOut: {
-            /**
-             * Email
-             * Format: email
-             */
-            email: string;
+            /** Email */
+            email: string | null;
             /** Email Verified At */
             email_verified_at?: string | null;
             /** Full Name */
@@ -4750,6 +4830,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AttributeOut"][];
+                };
+            };
+        };
+    };
+    confirm_code_sign_in_v1_auth_code_confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeConfirm"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CodeTokens"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    start_code_sign_in_v1_auth_code_start_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CodeStart"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VerificationStarted"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -19,10 +19,13 @@ from app.core.security import (
     new_refresh_token,
     verify_password,
 )
-from app.modules.identity import verification
+from app.modules.identity import sign_in, verification
 from app.modules.identity.models import PersonLegalParty, RefreshToken, User
 from app.modules.identity.parties import personal_party
 from app.modules.identity.schemas import (
+    CodeConfirm,
+    CodeStart,
+    CodeTokens,
     LegalIdentityIn,
     LegalIdentityOut,
     LoginRequest,
@@ -99,6 +102,59 @@ def login(body: LoginRequest, db: Session = Depends(get_db)):
         limiter.check(account_key, AUTH_LOGIN_ACCOUNT)  # only failures cost a token
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid credentials")
     return _issue_tokens(db, user)
+
+
+def _code_target(body: CodeStart) -> tuple[sign_in.SignInChannel, str]:
+    if body.email is not None:
+        return "email", body.email.lower()
+    assert body.phone is not None  # CodeStart: exactly one of the two
+    return "phone", body.phone
+
+
+@router.post("/auth/code/start", response_model=VerificationStarted)
+def start_code_sign_in(body: CodeStart, db: Session = Depends(get_db)):
+    """Send a one-time code that signs in, or opens an account (AUTH-001).
+
+    The answer is the same whether or not an account exists."""
+    channel, destination = _code_target(body)
+    if channel == "phone" and not sign_in.phone_allowed(destination):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT,
+                            "Codes are not sent to this country yet")
+    if not sign_in.available(channel):
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE,
+                            "This sign-in method is not available yet")
+    _spend_send_budget(f"dest:{destination}")
+    if not sign_in.issue(db, channel, destination):
+        db.rollback()
+        raise HTTPException(status.HTTP_502_BAD_GATEWAY, "Could not send the code, try again")
+    db.commit()
+    return VerificationStarted(
+        channel=channel,
+        destination_masked=_mask_email(destination) if channel == "email" else _mask_phone(destination),
+        expires_in=verification.CODE_TTL_SECONDS,
+    )
+
+
+@router.post("/auth/code/confirm", response_model=CodeTokens)
+def confirm_code_sign_in(body: CodeConfirm, db: Session = Depends(get_db)):
+    """Exchange the code for a session. One answer for every bad code: wrong,
+    expired, used up or never sent."""
+    channel, destination = _code_target(body)
+    refused = HTTPException(status.HTTP_400_BAD_REQUEST, "Invalid or expired code")
+    if not sign_in.redeem(db, channel, destination, body.code):
+        db.commit()  # the spent attempt must survive the refusal
+        raise refused
+    try:
+        user, created = sign_in.sign_in(db, channel, destination, body.full_name)
+        if user is None:
+            db.commit()
+            raise refused
+        tokens = _issue_tokens(db, user)
+    except IntegrityError:
+        # The same address was registered in this very moment: ask for a new code.
+        db.rollback()
+        raise HTTPException(status.HTTP_409_CONFLICT, "Try again with a new code") from None
+    return CodeTokens(**tokens.model_dump(), created=created)
 
 
 @router.post("/auth/refresh", response_model=TokenPair)
@@ -225,6 +281,8 @@ def verification_state(user: User = Depends(get_current_user)):
 def start_email_verification(
     user: User = Depends(get_current_user), db: Session = Depends(get_db)
 ):
+    if user.email is None:
+        raise HTTPException(status.HTTP_409_CONFLICT, "This account has no email")
     if user.email_verified_at is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Email is already verified")
     return _start(db, user, "email", user.email)

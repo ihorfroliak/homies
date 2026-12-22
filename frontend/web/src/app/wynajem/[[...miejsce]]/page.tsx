@@ -152,6 +152,9 @@ export default async function ResultsPage(props: Props) {
                 ) : null}
               </div>
             ) : (
+              <>
+              {/* Cards are h3: without this the outline would jump from h1 to h3. */}
+              <h2 className="visually-hidden">{t.results.resultsRegion}</h2>
               <ol className={styles.grid}>
                 {page.items.map((item, i) => (
                   <li key={item.id}>
@@ -159,6 +162,7 @@ export default async function ResultsPage(props: Props) {
                   </li>
                 ))}
               </ol>
+              </>
             )}
             {page.total > 0 ? <Pagination state={state} lastPage={lastPage} total={page.total} /> : null}
           </section>
