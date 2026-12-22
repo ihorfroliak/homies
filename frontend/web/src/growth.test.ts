@@ -66,8 +66,9 @@ describe("experiments", () => {
   });
 
   it("spreads buckets roughly evenly", async () => {
-    let inB = 0;
-    for (let i = 0; i < 2000; i++) if ((await assign(exp, `u${i}`, true)).variant === "b") inB++;
+    // Hashed together: one at a time this outlived the 5 s limit on a busy machine.
+    const units = await Promise.all(Array.from({ length: 2000 }, (_, i) => assign(exp, `u${i}`, true)));
+    const inB = units.filter((u) => u.variant === "b").length;
     expect(inB).toBeGreaterThan(900);
     expect(inB).toBeLessThan(1100);
     const bucket = await bucketOf("s", "k", "u");
