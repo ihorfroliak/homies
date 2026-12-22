@@ -70,8 +70,10 @@ describe.each([
   ["CONFIRMED", "Oglądanie potwierdzone"],
 ])("listing page, %s viewing", (status, label) => {
   it("shows no hour until the zone arrives, then the local one", async () => {
+    // One answer made up front: releasing it before the page has asked must not lose it.
     let release: (value: Response) => void = () => undefined;
-    serve(status, () => new Promise((resolve) => { release = resolve; }));
+    const answer = new Promise<Response>((resolve) => { release = resolve; });
+    serve(status, () => answer.then((r) => r.clone()));
     mount();
     const rail = await screen.findByRole("region", { name: e.railTitle });
     await waitFor(() => expect(rail).toHaveTextContent(label));
@@ -139,7 +141,8 @@ describe("accessible names of viewing actions follow the same rule as the visibl
   describe.each([[true, "provider"], [false, "requester"]])("%s (%s)", (provider) => {
     it("names no hour while the zone loads, then the local hour", async () => {
       let release: (value: Response) => void = () => undefined;
-      serveRow(() => new Promise((resolve) => { release = resolve; }));
+      const answer = new Promise<Response>((resolve) => { release = resolve; });
+      serveRow(() => answer.then((r) => r.clone()));
       mountRow(provider);
       await screen.findByText(e.viewingTimeLoading);
       for (const name of names(provider)) {
