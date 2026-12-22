@@ -446,3 +446,7 @@ Branch `claude/FE-UX-KRK-002R-hardening` on top of Draft PR26 (`353324acb3d7784a
 ## 2026-11-07 — FE-UX-KRK-002R repair after review
 
 Independent review of `77f07ec`: [REQUEST_CHANGES](reviews/2026-11-07-fe-ux-krk-002r-codex-review.md). F-01, F-02, F-03 repaired on the same branch; narrow review of the new SHA OPEN. PR26 still at `353324a`, no additional PR, PR25 gate separate. No backend, schema, API or authorization change. No merge or deployment; NOT READY / NOT DEPLOYED unchanged.
+
+## 2026-12-22 — FE-VIS-002 redesign candidate and DEP-002
+
+DEP-002 (`claude/DEP-002-security-refresh`) clears the critical Next.js advisories. FE-VIS-002 (`claude/FE-VIS-002-product-redesign`) contains it together with Draft PR25, PR26 and FE-UX-KRK-002R, plus the [redesign](tasks/FE-VIS-002-product-redesign.md). Independent review and founder visual acceptance OPEN. No merge or deployment; NOT READY / NOT DEPLOYED unchanged.

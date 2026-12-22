@@ -6,56 +6,75 @@ import { SearchBox } from "@/components/search-box/search-box";
 import { HomeAreas } from "@/components/home-areas";
 import { HomeDistrictMap } from "@/components/home-district-map";
 import { HomeExplorer } from "@/components/home-explorer";
-import { t } from "@/i18n";
+import { costExample, HomeCostExample } from "@/components/home-cost-example";
+import { fmt, formatMoney, t } from "@/i18n";
 import { newest, resolvePlace } from "@/search/server";
 
 import styles from "./page.module.css";
 
+const QUICK_COSTS = [3000, 4000, 5000];
+
 /**
- * Home (DESIGN-001 §5.1): positioning, the search box, three factual pillars,
- * the newest real listings in Kraków (launch city), and the owner note. No
- * invented market statistics. The rail streams in; on any error it is simply
- * not shown (never a broken rail).
+ * Home (FE-VIS-002): the promise and the search first, proven by one real
+ * listing's costs; then the newest listings, areas, the explorer and the owner
+ * note. No invented statistics. Streamed parts disappear on error, never break.
  */
 export default function HomePage() {
   return (
-    <div className={`container ${styles.hero}`}>
-      <div className={styles.intro}>
-        <section className={styles.search} aria-labelledby="home-heading">
-          <p className={styles.eyebrow}>{t.home.eyebrow}</p>
-          <h1 id="home-heading" className={styles.title}>{t.home.heading}</h1>
-          <p className={styles.lead}>{t.home.lead}</p>
-          <SearchBox />
+    <>
+      <div className={styles.hero}>
+        <div className={`container ${styles.heroGrid}`}>
+          <div className={styles.promise}>
+            <h1 id="home-heading" className={styles.title}>{t.home.heading}</h1>
+            <p className={styles.lead}>{t.home.lead}</p>
+            <ul className={styles.pillars}>
+              <li>{t.home.pillars.fullCost}</li>
+              <li>{t.home.pillars.fresh}</li>
+              <li>{t.home.pillars.free}</li>
+            </ul>
+          </div>
+          <div className={styles.example}>
+            <Suspense fallback={<div className={styles.exampleSpace} aria-hidden="true" />}><CostExample /></Suspense>
+          </div>
+          <div className={styles.search}>
+            <SearchBox />
+            <nav aria-label={t.home.quick.label} className={styles.quick}>
+              <ul>
+                {QUICK_COSTS.map((cost) => (
+                  <li key={cost}><Link href={`/wynajem/krakow?koszt_do=${cost}`} prefetch={false}>{fmt(t.home.quick.upTo, { amount: formatMoney(cost * 100) })}</Link></li>
+                ))}
+                <li><Link href="/wynajem/krakow?pokoje_od=2" prefetch={false}>{t.home.quick.rooms}</Link></li>
+                <li><Link href="/wynajem/krakow?zwierzeta=tak" prefetch={false}>{t.home.quick.pets}</Link></li>
+                <li><Link href="/wynajem/krakow?widok=mapa" prefetch={false}>{t.home.quick.map}</Link></li>
+              </ul>
+            </nav>
+          </div>
+        </div>
+      </div>
+      <div className={`container ${styles.body}`}>
+        <Suspense fallback={<RailSkeleton />}>
+          <NewestRail />
+        </Suspense>
+        <Suspense fallback={<HomeAreas areas={[]} loading />}>
+          <KrakowAreas />
+        </Suspense>
+        <section className={styles.costs} aria-labelledby="koszty">
+          <div>
+            <h2 id="koszty">{t.home.costs.heading}</h2>
+            <p>{t.home.costs.body}</p>
+          </div>
+          <dl className={styles.costRows}>
+            <div><dt>{t.home.costs.monthly}</dt><dd>{t.home.costs.monthlyBody}</dd></div>
+            <div><dt>{t.home.costs.start}</dt><dd>{t.home.costs.startBody}</dd></div>
+          </dl>
         </section>
         <HomeExplorer><HomeDistrictMap /></HomeExplorer>
+        <section className={styles.owner} aria-labelledby="dla-wlascicieli">
+          <h2 id="dla-wlascicieli">{t.addListing.heading}</h2>
+          <p>{t.addListing.body}</p>
+        </section>
       </div>
-      <Suspense fallback={<HomeAreas areas={[]} loading />}>
-        <KrakowAreas />
-      </Suspense>
-      <ul className={styles.pillars}>
-        <li>{t.home.pillars.fullCost}</li>
-        <li>{t.home.pillars.fresh}</li>
-        <li>{t.home.pillars.free}</li>
-      </ul>
-      <Suspense fallback={<RailSkeleton />}>
-        <NewestRail />
-      </Suspense>
-      <section className={styles.costs} aria-labelledby="koszty">
-        <div>
-          <p className={styles.eyebrow}>{t.home.costs.eyebrow}</p>
-          <h2 id="koszty">{t.home.costs.heading}</h2>
-          <p>{t.home.costs.body}</p>
-        </div>
-        <dl className={styles.costRows}>
-          <div><dt>{t.home.costs.monthly}</dt><dd>{t.home.costs.monthlyBody}</dd></div>
-          <div><dt>{t.home.costs.start}</dt><dd>{t.home.costs.startBody}</dd></div>
-        </dl>
-      </section>
-      <section className={styles.owner} aria-labelledby="dla-wlascicieli">
-        <h2 id="dla-wlascicieli">{t.addListing.heading}</h2>
-        <p>{t.addListing.body}</p>
-      </section>
-    </div>
+    </>
   );
 }
 
@@ -70,13 +89,18 @@ async function KrakowAreas() {
   return <HomeAreas areas={place?.areas ?? []} />;
 }
 
-async function newestInKrakow() {
+const newestInKrakow = cache(async () => {
   try {
     const place = await krakow();
     return place?.localityId ? await newest({ localityId: place.localityId }, 6) : [];
   } catch {
     return [];
   }
+});
+
+async function CostExample() {
+  const listing = costExample(await newestInKrakow());
+  return listing ? <HomeCostExample listing={listing} /> : null;
 }
 
 async function NewestRail() {
@@ -84,7 +108,10 @@ async function NewestRail() {
   if (items.length === 0) return null;
   return (
     <section className={styles.rail} aria-labelledby="najnowsze">
-      <h2 id="najnowsze">{t.newest.heading}</h2>
+      <div className={styles.railHead}>
+        <h2 id="najnowsze">{t.newest.heading}</h2>
+        <Link href="/wynajem/krakow">{t.newest.seeAll} <span aria-hidden="true">→</span></Link>
+      </div>
       <ul className={styles.railList}>
         {items.map((l) => (
           <li key={l.id}>
@@ -92,7 +119,6 @@ async function NewestRail() {
           </li>
         ))}
       </ul>
-      <Link href="/wynajem/krakow">{t.newest.seeAll}</Link>
     </section>
   );
 }

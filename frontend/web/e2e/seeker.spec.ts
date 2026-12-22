@@ -38,6 +38,26 @@ test("home: newest Kraków rail from the API and the search box", async ({ page 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Mieszkania na wynajem — Kraków");
 });
 
+test("home: rooms join the search, quick links open real results, and the example shows a listing's own costs", async ({ page }) => {
+  await page.goto("/");
+  const example = page.getByRole("figure");
+  await expect(example.getByText("Razem co miesiąc")).toBeVisible();
+  await expect(example.getByText(/^ok\.\s.*zł\s\/\smies\.$/)).toBeVisible();
+  await page.getByLabel("Pokoje", { exact: true }).selectOption("3");
+  await page.getByRole("button", { name: "Szukaj" }).click();
+  await expect(page).toHaveURL(/\/wynajem\/krakow\?pokoje_od=3$/);
+  await page.goto("/");
+  const quick = page.getByRole("navigation", { name: "Popularne wyszukiwania" });
+  for (const [name, url] of [["Ze zwierzakiem", /zwierzeta=tak$/], [/^do 4\s000/, /koszt_do=4000$/]] as const) {
+    await quick.getByRole("link", { name }).click();
+    await expect(page).toHaveURL(url);
+    await expect(page.locator("#wyniki article").first()).toBeVisible();
+    await expect(page.getByText("Pominęliśmy nieprawidłowy filtr w adresie.")).toHaveCount(0);
+    await page.goto("/");
+  }
+  await axe(page);
+});
+
 test("results: count, cards, canonical sort, and pagination-free small sets", async ({ page }) => {
   await page.goto("/wynajem/krakow");
   await expect(page.getByText("Znaleźliśmy 10 ofert")).toBeVisible();

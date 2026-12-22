@@ -72,6 +72,9 @@ export function SavedProvider({ children }: { children: ReactNode }) {
   return <Context.Provider value={{ ids: state.generation === identity.generation ? state.ids : new Set(), error: state.generation === identity.generation ? state.error : undefined, ready: !user || state.generation === identity.generation && state.ready, busy: busy.generation === identity.generation ? busy.ids : new Set(), toggle, reload }}>{children}</Context.Provider>;
 }
 export function useSaved() { const context = useContext(Context); if (!context) throw new Error("SavedProvider missing"); return context; }
+function Heart() {
+  return <svg className={styles.heart} viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><path d="M12 20.3 4.4 12.9a4.9 4.9 0 0 1 0-7 5 5 0 0 1 7 0l.6.6.6-.6a5 5 0 0 1 7 0 4.9 4.9 0 0 1 0 7Z" /></svg>;
+}
 export function SaveButton({ listingId, title, removeOnly = false, surface = "card" }: { listingId: string; title: string; removeOnly?: boolean; surface?: "card" | "rail" | "dock" | "saved" }) {
   const session = useSession(); const saved = useSaved(); const [error, setError] = useState<unknown>(); const wait = useCountdown(error);
   const pressed = saved.ids.has(listingId); const pending = saved.busy.has(listingId);
@@ -82,7 +85,7 @@ export function SaveButton({ listingId, title, removeOnly = false, surface = "ca
     try { if (await saved.toggle(listingId, save)) trackEngagement("save_toggled", { listing_id: listingId, action: save ? "save" : "unsave", outcome: "success", surface }); }
     catch (error) { setError(error); if (error instanceof ApiError && error.status === 401 && await session.ensure({ action: "save", listing_id: listingId }, true)) { try { await saved.toggle(listingId, save); setError(undefined); } catch (next) { setError(next); } } }
   }
-  return <div className={styles.save}><button className="btn" aria-label={`${pressed || removeOnly ? e.unsave : e.save}: ${title}`} aria-pressed={pressed} aria-busy={pending} disabled={pending || wait > 0 || Boolean(session.user) && !saved.ready} onClick={() => void act()}>{pending ? e.saving : pressed || removeOnly ? e.unsave : e.save}</button><ErrorNotice error={saved.error} retry={() => { void saved.reload().catch(() => undefined); }} /><ErrorNotice error={error} />{error instanceof ApiError && error.code === "SAVED_LIMIT" && <Link href="/zapisane">{e.saved}</Link>}</div>;
+  return <div className={styles.save}><button className="btn" aria-label={`${pressed || removeOnly ? e.unsave : e.save}: ${title}`} aria-pressed={pressed} aria-busy={pending} disabled={pending || wait > 0 || Boolean(session.user) && !saved.ready} onClick={() => void act()}>{surface === "saved" ? null : <Heart />}<span className={styles.saveText} data-surface={surface}>{pending ? e.saving : pressed || removeOnly ? e.unsave : e.save}</span></button><ErrorNotice error={saved.error} retry={() => { void saved.reload().catch(() => undefined); }} /><ErrorNotice error={error} />{error instanceof ApiError && error.code === "SAVED_LIMIT" && <Link href="/zapisane">{e.saved}</Link>}</div>;
 }
 export function SaveSearchButton({ query }: { query: string }) {
   const session = useSession(); const [open, setOpen] = useState(false);

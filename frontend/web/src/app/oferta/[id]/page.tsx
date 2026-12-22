@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,7 +9,7 @@ import { ListingViewTracker } from "@/analytics/trackers";
 import { areaTone } from "@/components/listing/area-tone";
 import { BackToResults } from "@/components/listing/back-to-results";
 import { coverOf, factsLine, freshnessLabel, monthlyLabel, moveInLabel, placeLabel } from "@/components/listing/format";
-import { fmt, plural, t } from "@/i18n";
+import { fmt, formatMoney, plural, t } from "@/i18n";
 import { listing as fetchListing, type Classified } from "@/search/server";
 import { pageMetadata } from "@/seo";
 
@@ -81,10 +80,11 @@ export default async function ListingPage({ params }: Props) {
       </p>
 
       <header className={`${styles.hero} ${cover ? "" : styles.heroPlain}`}>
-        <div className={styles.band} style={tone ? ({ "--band": tone } as CSSProperties) : undefined}>
-          <p className={styles.place}>{placeLabel(l)}</p>
+        <div className={styles.band}>
+          <p className={styles.place}>{tone ? <span className={styles.dot} style={{ background: tone }} aria-hidden="true" /> : null}{placeLabel(l)}</p>
           <h1 className={styles.title}>{l.title}</h1>
-          {factsLine(l).length > 0 ? <p className={styles.bandFacts}>{factsLine(l).join(" · ")}</p> : null}
+          {factsLine(l).length > 0 ? <ul className={styles.bandFacts}>{[...factsLine(l), moveInLabel(l)].map((fact) => <li key={fact}>{fact}</li>)}</ul> : null}
+          <p className={styles.bandPrice}>{monthlyLabel(l)}<span>{fmt(t.card.moveInOnly, { amount: formatMoney(l.move_in_total, l.currency) })}</span></p>
           {freshness ? <p className={styles.fresh}>{freshness}</p> : null}
         </div>
         {cover ? (

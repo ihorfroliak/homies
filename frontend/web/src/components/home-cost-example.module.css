@@ -1,0 +1,14 @@
+.example { margin: 0; min-width: 0; color: var(--c-ink-900); }
+.example img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 24px; }
+.receipt { position: relative; margin: -56px 16px 0; padding: 18px 20px 10px; background: var(--c-surface); border-radius: 18px; box-shadow: 0 14px 36px #04170f40; }
+.receipt:first-child { margin: 0; }
+.label { margin: 0 0 10px; font-size: var(--fs-small); color: var(--c-ink-500); }
+.receipt dl { margin: 0; }
+.receipt dl > div { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; font-size: .9375rem; }
+.receipt dt { color: var(--c-ink-700); }
+.receipt dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.receipt .total { align-items: center; margin: 8px -10px; padding: 10px; background: var(--web-sun, #ffd166); border-radius: 10px; }
+.total dt { color: var(--c-ink-900); font-weight: 700; }
+.total dd { font-size: 1.25rem; font-weight: 800; letter-spacing: -.02em; }
+.receipt a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 700; color: var(--web-action, #0b6b4f); text-decoration: none; }
+.receipt a:hover { text-decoration: underline; text-underline-offset: 4px; }

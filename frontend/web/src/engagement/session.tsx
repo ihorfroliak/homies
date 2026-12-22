@@ -125,5 +125,5 @@ export function AuthForm({ registration = false, onSuccess }: { registration?: b
 export function RequireSession({ children }: { children: ReactNode }) {
   const { user, ready, ensure } = useSession();
   if (!ready) return <p aria-busy="true">{e.loading}</p>;
-  return user ? children : <div><p>{e.authRequired}</p><button className="btn btn--primary" onClick={() => void ensure({ action: "account" })}>{e.login}</button></div>;
+  return user ? children : <div className={styles.gate}><p>{e.authRequired}</p><button className="btn btn--primary" onClick={() => void ensure({ action: "account" })}>{e.login}</button></div>;
 }

@@ -1,9 +1,17 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 
 import { t } from "@/i18n";
 import type { GeoArea } from "@/search/server";
 
+import { areaTone } from "./listing/area-tone";
 import styles from "./home-areas.module.css";
+
+/** The area identity colour; an area without one keeps the neutral tile. */
+function tileStyle(slug: string): CSSProperties | undefined {
+  const tone = areaTone(slug);
+  return tone ? { background: tone } : undefined;
+}
 
 /** Real public area navigation. No invented map geometry, counts or prices. */
 export function HomeAreas({ areas, loading = false }: { areas: Pick<GeoArea, "id" | "name" | "slug">[]; loading?: boolean }) {
@@ -12,7 +20,6 @@ export function HomeAreas({ areas, loading = false }: { areas: Pick<GeoArea, "id
   return (
     <section className={styles.panel} aria-labelledby="home-areas-heading" aria-busy={loading}>
       <div className={styles.heading}>
-        <p className={styles.eyebrow}>{t.home.areas.eyebrow}</p>
         <h2 id="home-areas-heading">{t.home.areas.heading}</h2>
         <p>{t.home.areas.body}</p>
       </div>
@@ -20,8 +27,8 @@ export function HomeAreas({ areas, loading = false }: { areas: Pick<GeoArea, "id
         <ul className={styles.list}>
           {linkedAreas.map((area) => (
             <li key={area.id}>
-              <Link href={`/wynajem/krakow/${encodeURIComponent(area.slug)}`} prefetch={false}>
-                <span>{area.name}</span><span aria-hidden="true">↗</span>
+              <Link href={`/wynajem/krakow/${encodeURIComponent(area.slug)}`} prefetch={false} style={tileStyle(area.slug)}>
+                <span>{area.name}</span><span aria-hidden="true">→</span>
               </Link>
             </li>
           ))}

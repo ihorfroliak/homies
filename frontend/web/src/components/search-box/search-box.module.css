@@ -1,4 +1,9 @@
-.box { display: grid; gap: 16px; padding: 22px; background: var(--c-surface-3); border: 1px solid var(--c-line); border-radius: 24px; margin-bottom: var(--sp-5); }
+.box { display: grid; gap: 12px; padding: 16px; background: var(--c-surface); border-radius: 20px; box-shadow: 0 18px 44px #04170f52; }
 .box :global(.field) { margin: 0; min-width: 0; }
-.box :global(.input) { min-height: 52px; }
-.box button { min-height: 52px; padding-inline: var(--sp-6); border-radius: var(--r-pill); }
+.box :global(.input), .box :global(.select) { min-height: 52px; font-size: 1.0625rem; font-weight: 600; }
+.box button { min-height: 52px; padding-inline: 32px; font-size: 1.0625rem; }
+@media (min-width: 480px) { .box { grid-template-columns: repeat(2, minmax(0, 1fr)); } .box > :first-child, .box button { grid-column: 1 / -1; } }
+@media (min-width: 900px) {
+  .box { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 1fr) auto; align-items: end; }
+  .box > :first-child, .box button { grid-column: auto; }
+}

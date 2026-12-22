@@ -155,7 +155,7 @@ export default async function ResultsPage(props: Props) {
               <ol className={styles.grid}>
                 {page.items.map((item, i) => (
                   <li key={item.id}>
-                    <ListingCard listing={item} position={(state.page - 1) * PAGE_SIZE + i + 1} priority={i < 2} />
+                    <ListingCard listing={item} position={(state.page - 1) * PAGE_SIZE + i + 1} priority={i < 2} compact={showMap} />
                   </li>
                 ))}
               </ol>

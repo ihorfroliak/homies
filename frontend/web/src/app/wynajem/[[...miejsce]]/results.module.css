@@ -6,7 +6,7 @@
 
 .header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-3); }
 .headerText { min-width: 0; flex: 1 1 280px; }
-.title { font-size: var(--fs-h1); line-height: var(--lh-h1); color: var(--c-ink-900); margin: 0 0 var(--sp-1); text-wrap: balance; }
+.title { font-size: clamp(1.625rem, 3vw, 2.25rem); line-height: 1.1; letter-spacing: -.03em; color: var(--c-ink-900); margin: 0 0 var(--sp-1); text-wrap: balance; }
 .count { margin: 0; color: var(--c-ink-700); min-height: 1.5em; }
 
 /* The toolbar anchors the desktop filter panel, so opening it moves nothing. */
@@ -110,9 +110,9 @@
 .skipToMap:focus { position: static; display: inline-block; margin-bottom: var(--sp-3); box-shadow: var(--focus-ring); }
 
 .results { min-width: 0; }
-.grid { display: grid; gap: var(--sp-3); list-style: none; padding: 0; margin: 0; }
+.grid { display: grid; gap: 32px 24px; list-style: none; padding: 0; margin: 0; }
 @media (min-width: 620px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); } }
+@media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 .relax { list-style: none; padding: 0; display: grid; gap: var(--sp-2); }
 
@@ -121,19 +121,16 @@
 .pages a { display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: var(--r-md); text-decoration: none; color: var(--c-ink-900); }
 .pages a[aria-current="page"] { background: var(--c-ink-900); color: #fff; }
 
-/* Map mode (001C): one surface at a time below 1024 px; list 6 : map 5 above; list in two columns from 1440 px. */
+/* Map mode (001C): one surface at a time below 1024 px; list 5 : map 6 above; compact cards keep several listings in view. */
 .split { display: grid; gap: var(--sp-4); }
 .split .results { display: none; }
 @media (min-width: 1024px) {
-  .split { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); align-items: start; }
+  .split { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: start; }
   .split .results { display: block; }
-  .split .grid { grid-template-columns: minmax(0, 1fr); }
+  .split .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .split .mapPanel { position: sticky; top: 88px; }
 }
-@media (min-width: 1440px) {
-  .split { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
-  .split .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+@media (min-width: 1440px) { .split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 
 .mapPanel { display: grid; gap: var(--sp-2); min-width: 0; scroll-margin-top: 88px; }
 .mapPanel:focus-visible { box-shadow: none; }

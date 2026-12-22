@@ -5,7 +5,7 @@ Usage (local or CI only; refuses production):
     HOMIES_ALLOW_E2E_SEED=1 python -m app.scripts.seed_e2e
 
 Everything here is FICTIONAL — owners, addresses, titles, prices and photos
-(generated colour fields). Place names are real; reference identifiers are a
+(drawn interiors, seed_illustrations.py). Place names are real; reference identifiers are a
 seed namespace, not official TERYT codes. Listings are created through the
 real Phase-1 API in-process (register → legal identity → property → admin
 verifies the authority → draft → photo upload → admin approves → attach →
@@ -18,13 +18,11 @@ dev extras (`pip install ".[dev]"`): the in-process client is Starlette's TestCl
 
 from __future__ import annotations
 
-import io
 import os
 import re
 from dataclasses import dataclass
 
 from fastapi.testclient import TestClient
-from PIL import Image
 from sqlalchemy import func, make_url, select
 
 from app.composition import create_phase1_app
@@ -35,6 +33,7 @@ from app.modules.geography import service as geography
 from app.modules.geography.models import GeoArea, GeoSource
 from app.modules.identity.models import User
 from app.modules.properties.models import ClassifiedOffer, Property
+from app.scripts.seed_illustrations import SCENES, interior
 
 SOURCE = "E2E_SEED"
 ADMIN_EMAIL = "e2e-admin@example.com"
@@ -172,16 +171,6 @@ def _reference_data() -> dict[str, str]:
         return areas
 
 
-def _photo(rgb: tuple[int, int, int]) -> bytes:
-    """A plain generated colour field with a lighter band — no camera, no metadata."""
-    image = Image.new("RGB", (1200, 900), rgb)
-    band = Image.new("RGB", (1200, 300), tuple(min(255, c + 25) for c in rgb))
-    image.paste(band, (0, 600))
-    out = io.BytesIO()
-    image.save(out, "JPEG", quality=82)
-    return out.getvalue()
-
-
 class _Api:
     def __init__(self) -> None:
         self.client = TestClient(create_phase1_app())
@@ -229,12 +218,14 @@ def _publish(api: _Api, owner: str, admin: str, areas: dict[str, str], n: int, i
         "contact_phone": item.contact_phone,
     }).json()["id"]
     if item.photo is not None:
-        asset = api.call("POST", f"/v1/properties/{prop}/media", owner,
-                         params={"rights_declared": "true"}, content=_photo(item.photo),
-                         headers={"Content-Type": "image/jpeg"}).json()["id"]
-        api.call("POST", f"/v1/admin/media/{asset}/approve", admin)
-        api.call("POST", f"/v1/classifieds/{offer}/media", owner,
-                 json={"media_asset_id": asset, "is_cover": True, "sort_order": 0})
+        for order in range(len(SCENES)):
+            scene = SCENES[(n + order) % len(SCENES)]  # covers differ from card to card
+            asset = api.call("POST", f"/v1/properties/{prop}/media", owner,
+                             params={"rights_declared": "true"}, content=interior(item.photo, scene),
+                             headers={"Content-Type": "image/jpeg"}).json()["id"]
+            api.call("POST", f"/v1/admin/media/{asset}/approve", admin)
+            api.call("POST", f"/v1/classifieds/{offer}/media", owner,
+                     json={"media_asset_id": asset, "is_cover": order == 0, "sort_order": order})
     api.call("POST", f"/v1/classifieds/{offer}/publish", owner)
     return offer
 

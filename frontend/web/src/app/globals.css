@@ -51,20 +51,25 @@ a { color: var(--c-brand-700); }
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* DESIGN-001C candidate: web-only light presentation. Shared DS and semantic
-   status colors remain authoritative; no district colors imply geography. */
+/* FE-VIS-002 light theme: clean paper, green-black ink, brand green for every action.
+   One accent (sun) is reserved for the number that matters: the full monthly cost. */
 :root:not([data-theme="dark"]) {
-  --c-ink-900: #29241f;
-  --c-ink-700: #514a42;
-  --c-ink-500: #5a5e66;
-  --c-surface-2: #faf7f0;
-  --c-surface-3: #f0e9dd;
-  --web-action: #784735;
-  --web-action-hover: #613829;
-  --c-line: #e6e3dc;
-  --c-line-strong: #8a877f;
+  --c-ink-900: #10241c;
+  --c-ink-700: #37483f;
+  --c-ink-500: #57675f;
+  --c-surface-2: #fbfcfa;
+  --c-surface-3: #eef4f0;
+  --c-line: #dce5df;
+  --c-line-strong: #7d8f86;
+  --web-action: #0b6b4f;
+  --web-action-hover: #08513c;
+  --web-deep: #0c3a2b;
+  --web-sun: #ffd166;
 }
+:root:not([data-theme="dark"]) .btn { border-radius: 12px; font-weight: 650; }
+:root:not([data-theme="dark"]) .btn:not([class*="btn--"]) { background: var(--c-surface); color: var(--c-ink-900); border-color: var(--c-line-strong); }
+:root:not([data-theme="dark"]) .btn:not([class*="btn--"]):hover { background: var(--c-surface-3); }
 :root:not([data-theme="dark"]) .btn--primary { background: var(--web-action); color: #fff; }
 :root:not([data-theme="dark"]) .btn--primary:hover { background: var(--web-action-hover); }
 :root:not([data-theme="dark"]) .btn--ghost { color: var(--c-ink-900); }
-:root:not([data-theme="dark"]) .input, :root:not([data-theme="dark"]) .select { border-color: var(--c-line-strong); }
+:root:not([data-theme="dark"]) .input, :root:not([data-theme="dark"]) .select { border-color: var(--c-line-strong); border-radius: 12px; }
