@@ -466,10 +466,11 @@ jobs:
         run: ./deploy.sh
       - name: Demo data, second deployment, restore drill
         run: |
-          ./demo-data.sh
-          ./deploy.sh
-          ./restore.sh "$(ls backups/*.dump.enc | tail -1)" | tee /tmp/drill
-          grep -q " 12 listings" /tmp/drill
+          set -o pipefail
+          { ./demo-data.sh && ./deploy.sh && ./restore.sh "$(ls backups/*.dump.enc | tail -1)" \
+              && ! ./restore.sh "$(ls backups/*.dump.enc | tail -1)" --replace <<< "no"; } 2>&1 | tee /tmp/run \
+            || { echo "::error title=staging rehearsal::$(tail -n 6 /tmp/run | tr '\n' ' ')"; exit 1; }
+          grep -q " 12 listings" /tmp/run
       - name: Logs on failure (synthetic data)
         if: failure()
         run: GIT_SHA=$(git rev-parse HEAD) docker compose -f compose.yml logs --tail 40
