@@ -12,6 +12,8 @@ export interface BffRoute {
   pattern: RegExp;
   /** Whether the backend route needs the caller's bearer token. */
   auth: "none" | "optional" | "required";
+  /** Photo uploads only: a larger body and more time than a JSON call. */
+  upload?: true;
 }
 
 const ID = "[A-Za-z0-9-]{1,64}";
@@ -38,6 +40,18 @@ export const BFF_ROUTES: readonly BffRoute[] = [
   { method: "GET", pattern: /^\/v1\/geo\/(countries|localities|areas)$/, auth: "none" },
   { method: "GET", pattern: new RegExp(`^/v1/geo/localities/${ID}/areas$`), auth: "none" },
   { method: "GET", pattern: /^\/v1\/attributes$/, auth: "none" },
+  // OWN-001: the owner's panel.
+  { method: "POST", pattern: /^\/v1\/me\/host$/, auth: "required" },
+  { method: "PUT", pattern: /^\/v1\/me\/legal-identity$/, auth: "required" },
+  { method: "GET", pattern: /^\/v1\/properties$/, auth: "required" },
+  { method: "POST", pattern: /^\/v1\/properties$/, auth: "required" },
+  { method: "POST", pattern: new RegExp(`^/v1/properties/${ID}/classifieds$`), auth: "required" },
+  { method: "GET", pattern: new RegExp(`^/v1/properties/${ID}/media(/${ID}/content)?$`), auth: "required" },
+  { method: "POST", pattern: new RegExp(`^/v1/properties/${ID}/media$`), auth: "required", upload: true },
+  { method: "POST", pattern: new RegExp(`^/v1/classifieds/${ID}/(media|publish|pause|confirm|moderation-review|viewing-windows)$`), auth: "required" },
+  { method: "PUT", pattern: new RegExp(`^/v1/classifieds/${ID}/(content|price|viewing-settings)$`), auth: "required" },
+  { method: "GET", pattern: new RegExp(`^/v1/classifieds/${ID}/viewing-schedule$`), auth: "required" },
+  { method: "DELETE", pattern: new RegExp(`^/v1/classifieds/${ID}/(media|viewing-windows)/${ID}$`), auth: "required" },
   { method: "GET", pattern: /^\/v1\/me$/, auth: "required" },
   { method: "GET", pattern: /^\/v1\/me\/verification$/, auth: "required" },
 ];

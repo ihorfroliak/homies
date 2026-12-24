@@ -83,6 +83,7 @@ TAG_DESCRIPTIONS = {
 def phase1_routers() -> list[APIRouter]:
     """The Phase-1 HTTP surface. Imported lazily so composing an app is the
     act that pulls a context into the process, not importing this module."""
+    from app.modules.admin.queues import router as admin_queues_router
     from app.modules.admin.router import router as admin_router
     from app.modules.engagement.router import router as conversations_router
     from app.modules.engagement.viewings import router as viewings_router
@@ -90,6 +91,7 @@ def phase1_routers() -> list[APIRouter]:
     from app.modules.identity.organizations import router as organizations_router
     from app.modules.identity.router import router as identity_router
     from app.modules.media.router import router as media_router
+    from app.modules.properties.panel import router as owner_panel_router
     from app.modules.properties.router import router as properties_router
     from app.modules.saved.router import router as saved_router
     from app.modules.alerts.router import router as alerts_router
@@ -100,6 +102,7 @@ def phase1_routers() -> list[APIRouter]:
         identity_router,
         organizations_router,
         properties_router,
+        owner_panel_router,
         conversations_router,
         viewings_router,
         media_router,
@@ -109,6 +112,7 @@ def phase1_routers() -> list[APIRouter]:
         reports_router,
         moderation_router,
         admin_router,
+        admin_queues_router,
     ]
 
 

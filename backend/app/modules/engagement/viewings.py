@@ -473,6 +473,45 @@ def put_settings(listing_id: str, body: SettingsIn, user: User = Depends(get_cur
     return SettingsOut(listing_id=listing_id, **body.model_dump())
 
 
+class ScheduleOut(BaseModel):
+    """The provider's own schedule: null settings mean viewings are not offered."""
+
+    settings: SettingsOut | None
+    windows: list[WindowOut]
+
+
+def _window_out(w: ViewingWindow) -> WindowOut:
+    return WindowOut(id=w.id, window_type=w.window_type, weekday=w.weekday, local_date=w.local_date,
+                     local_start_time=w.local_start_time.strftime("%H:%M"),
+                     local_end_time=w.local_end_time.strftime("%H:%M"))
+
+
+@router.get("/classifieds/{listing_id}/viewing-schedule", response_model=ScheduleOut)
+def get_schedule(listing_id: str, user: User = Depends(get_current_user),
+                 db: Session = Depends(get_db)):
+    """Settings and windows as the provider wrote them (OWN-001)."""
+    _provider_listing(db, user, listing_id)
+    current = _settings(db, listing_id)
+    return ScheduleOut(
+        settings=None if current is None else SettingsOut(
+            listing_id=listing_id, **{k: getattr(current, k) for k in SettingsIn.model_fields}),
+        windows=[_window_out(w) for w in db.scalars(
+            select(ViewingWindow).where(ViewingWindow.listing_id == listing_id)
+            .order_by(ViewingWindow.weekday, ViewingWindow.local_date, ViewingWindow.local_start_time))])
+
+
+@router.delete("/classifieds/{listing_id}/viewing-windows/{window_id}", status_code=204)
+def delete_window(listing_id: str, window_id: str, user: User = Depends(get_current_user),
+                  db: Session = Depends(get_db)):
+    """Stop offering these hours. Viewings already requested or confirmed stay."""
+    _provider_listing(db, user, listing_id)
+    window = db.get(ViewingWindow, window_id)
+    if window is None or window.listing_id != listing_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Window not found")
+    db.delete(window)
+    db.commit()
+
+
 @router.post("/classifieds/{listing_id}/viewing-windows", response_model=WindowOut,
              status_code=201)
 def add_window(listing_id: str, body: WindowIn, user: User = Depends(get_current_user),

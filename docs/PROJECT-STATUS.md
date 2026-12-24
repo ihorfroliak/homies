@@ -450,3 +450,7 @@ Independent review of `77f07ec`: [REQUEST_CHANGES](reviews/2026-11-07-fe-ux-krk-
 ## 2026-12-22 — FE-VIS-002 redesign candidate and DEP-002
 
 DEP-002 (`claude/DEP-002-security-refresh`) clears the critical Next.js advisories. FE-VIS-002 (`claude/FE-VIS-002-product-redesign`) contains it together with Draft PR25, PR26 and FE-UX-KRK-002R, plus the [redesign](tasks/FE-VIS-002-product-redesign.md). Independent review and founder visual acceptance OPEN. No merge or deployment; NOT READY / NOT DEPLOYED unchanged.
+
+## 2026-12-24 — AUTH-001 and OWN-001 candidates
+
+[AUTH-001](tasks/AUTH-001-code-sign-in.md) (`claude/AUTH-001-code-sign-in`) and [OWN-001](tasks/OWN-001-owner-panel.md) (`claude/OWN-001-owner-panel`) are stacked on FE-VIS-002. Codex audit mandatory for both, OPEN. No merge or deployment; NOT READY / NOT DEPLOYED unchanged.

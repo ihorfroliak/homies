@@ -24,6 +24,7 @@ export function SiteHeader() {
               <Link href="/wynajem">{t.nav.search}</Link>
             </li>
             <EngagementNavigation />
+            <li><Link href="/panel/oferty">{t.nav.forOwners}</Link></li>
         </SiteNavigation>
       </div>
       <noscript>

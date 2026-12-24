@@ -294,6 +294,127 @@
         "title": "BlackoutIn",
         "type": "object"
       },
+      "ClaimOut": {
+        "properties": {
+          "account_email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Email"
+          },
+          "account_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Account Phone"
+          },
+          "address": {
+            "title": "Address",
+            "type": "string"
+          },
+          "authority_type": {
+            "title": "Authority Type",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "holder_display_name": {
+            "title": "Holder Display Name",
+            "type": "string"
+          },
+          "holder_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Holder Name"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "listings": {
+            "items": {
+              "$ref": "#/components/schemas/ListingRef"
+            },
+            "title": "Listings",
+            "type": "array"
+          },
+          "property_id": {
+            "title": "Property Id",
+            "type": "string"
+          },
+          "unit_number": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unit Number"
+          },
+          "verification_state": {
+            "title": "Verification State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "property_id",
+          "authority_type",
+          "verification_state",
+          "created_at",
+          "holder_name",
+          "holder_display_name",
+          "account_email",
+          "account_phone",
+          "address",
+          "unit_number",
+          "listings"
+        ],
+        "title": "ClaimOut",
+        "type": "object"
+      },
+      "ClaimPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "ClaimPage",
+        "type": "object"
+      },
       "ClassifiedCreate": {
         "properties": {
           "admin_fee": {
@@ -1088,6 +1209,34 @@
           "contact_phone"
         ],
         "title": "ContactRevealOut",
+        "type": "object"
+      },
+      "ContentUpdate": {
+        "additionalProperties": false,
+        "description": "`expected_version` as for a price change: an edit made against an older\nversion loses with 409 instead of overwriting.",
+        "properties": {
+          "description": {
+            "maxLength": 4000,
+            "title": "Description",
+            "type": "string"
+          },
+          "expected_version": {
+            "title": "Expected Version",
+            "type": "integer"
+          },
+          "title": {
+            "maxLength": 140,
+            "minLength": 3,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expected_version",
+          "title",
+          "description"
+        ],
+        "title": "ContentUpdate",
         "type": "object"
       },
       "ConversationContextOut": {
@@ -1901,6 +2050,29 @@
           "sort_order"
         ],
         "title": "ListingMediaOut",
+        "type": "object"
+      },
+      "ListingRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status"
+        ],
+        "title": "ListingRef",
         "type": "object"
       },
       "ListingReportIn": {
@@ -3118,6 +3290,62 @@
         "title": "OutcomeIn",
         "type": "object"
       },
+      "PendingPhoto": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "height_px": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height Px"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "listings": {
+            "items": {
+              "$ref": "#/components/schemas/ListingRef"
+            },
+            "title": "Listings",
+            "type": "array"
+          },
+          "property_id": {
+            "title": "Property Id",
+            "type": "string"
+          },
+          "width_px": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width Px"
+          }
+        },
+        "required": [
+          "id",
+          "property_id",
+          "created_at",
+          "width_px",
+          "height_px",
+          "listings"
+        ],
+        "title": "PendingPhoto",
+        "type": "object"
+      },
       "PhoneVerificationStart": {
         "description": "E.164 only. A free-text number cannot be compared for uniqueness, and\nwithout uniqueness \"verified phone\" stops being one account per SIM.",
         "properties": {
@@ -3133,6 +3361,27 @@
           "phone"
         ],
         "title": "PhoneVerificationStart",
+        "type": "object"
+      },
+      "PhotoPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PendingPhoto"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "items",
+          "total"
+        ],
+        "title": "PhotoPage",
         "type": "object"
       },
       "PreferenceOut": {
@@ -4605,6 +4854,22 @@
         "title": "RegisterRequest",
         "type": "object"
       },
+      "RejectIn": {
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "maxLength": 500,
+            "minLength": 3,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "title": "RejectIn",
+        "type": "object"
+      },
       "ReportOut": {
         "description": "The reporter's view: never the decision, the action, other reports or\nwho reviewed it (L13).",
         "properties": {
@@ -5064,6 +5329,34 @@
           "expected_version"
         ],
         "title": "SavedSearchUpdate",
+        "type": "object"
+      },
+      "ScheduleOut": {
+        "description": "The provider's own schedule: null settings mean viewings are not offered.",
+        "properties": {
+          "settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SettingsOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "windows": {
+            "items": {
+              "$ref": "#/components/schemas/WindowOut"
+            },
+            "title": "Windows",
+            "type": "array"
+          }
+        },
+        "required": [
+          "settings",
+          "windows"
+        ],
+        "title": "ScheduleOut",
         "type": "object"
       },
       "SettingsIn": {
@@ -6098,6 +6391,69 @@
         ]
       }
     },
+    "/v1/admin/media": {
+      "get": {
+        "description": "New photos waiting for approval, oldest first. The picture itself is\n/admin/moderation/media/{id}/content, where every view is audited.",
+        "operationId": "pending_photos_v1_admin_media_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 10000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PhotoPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Pending Photos",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
     "/v1/admin/media/{asset_id}/approve": {
       "post": {
         "operationId": "approve_v1_admin_media__asset_id__approve_post",
@@ -6665,6 +7021,138 @@
           }
         ],
         "summary": "Property Authorities",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/property-authorities": {
+      "get": {
+        "description": "Claims in force by verification state, oldest first.",
+        "operationId": "ownership_claims_v1_admin_property_authorities_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "default": "UNVERIFIED",
+              "enum": [
+                "UNVERIFIED",
+                "VERIFIED",
+                "REJECTED"
+              ],
+              "title": "State",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 10000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClaimPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Ownership Claims",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/property-authorities/{authority_id}/reject": {
+      "post": {
+        "description": "The check did not confirm the claim. The owner keeps the draft and can be\nverified later; a claim already verified is revoked, which takes listings down.",
+        "operationId": "reject_claim_v1_admin_property_authorities__authority_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "authority_id",
+            "required": true,
+            "schema": {
+              "title": "Authority Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "Verified or no longer in force: revoke instead"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Reject Claim",
         "tags": [
           "admin"
         ]
@@ -8243,6 +8731,54 @@
         ]
       }
     },
+    "/v1/classifieds/{listing_id}/viewing-schedule": {
+      "get": {
+        "description": "Settings and windows as the provider wrote them (OWN-001).",
+        "operationId": "get_schedule_v1_classifieds__listing_id__viewing_schedule_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Schedule",
+        "tags": [
+          "viewings"
+        ]
+      }
+    },
     "/v1/classifieds/{listing_id}/viewing-settings": {
       "put": {
         "operationId": "put_settings_v1_classifieds__listing_id__viewing_settings_put",
@@ -8426,6 +8962,56 @@
           }
         ],
         "summary": "Add Window",
+        "tags": [
+          "viewings"
+        ]
+      }
+    },
+    "/v1/classifieds/{listing_id}/viewing-windows/{window_id}": {
+      "delete": {
+        "description": "Stop offering these hours. Viewings already requested or confirmed stay.",
+        "operationId": "delete_window_v1_classifieds__listing_id__viewing_windows__window_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "listing_id",
+            "required": true,
+            "schema": {
+              "title": "Listing Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "window_id",
+            "required": true,
+            "schema": {
+              "title": "Window Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Window",
         "tags": [
           "viewings"
         ]
@@ -8763,6 +9349,70 @@
           }
         ],
         "summary": "Reveal Contact",
+        "tags": [
+          "properties"
+        ]
+      }
+    },
+    "/v1/classifieds/{offer_id}/content": {
+      "put": {
+        "description": "Title and description, in any status but archived. Not a confirmation.",
+        "operationId": "change_content_v1_classifieds__offer_id__content_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "offer_id",
+            "required": true,
+            "schema": {
+              "title": "Offer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContentUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClassifiedOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Offer not found, or not the caller's."
+          },
+          "409": {
+            "description": "Changed by someone else, or archived."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Change Content",
         "tags": [
           "properties"
         ]
@@ -9838,6 +10488,33 @@
           }
         ],
         "summary": "My Classifieds",
+        "tags": [
+          "properties"
+        ]
+      }
+    },
+    "/v1/me/host": {
+      "post": {
+        "description": "Let this account prepare listings. It grants no right over any property:\neach claim is still checked by Homies before anything can be published.",
+        "operationId": "become_host_v1_me_host_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Become Host",
         "tags": [
           "properties"
         ]
@@ -11634,6 +12311,65 @@
         "summary": "Upload Media",
         "tags": [
           "media"
+        ]
+      }
+    },
+    "/v1/properties/{property_id}/media/{asset_id}/content": {
+      "get": {
+        "description": "A photo as its uploader sees it before Homies approves it; the public\naddress serves approved photos only. Sanitised bytes, never cached.",
+        "operationId": "own_photo_v1_properties__property_id__media__asset_id__content_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "property_id",
+            "required": true,
+            "schema": {
+              "title": "Property Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "asset_id",
+            "required": true,
+            "schema": {
+              "title": "Asset Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "image/*": {}
+            },
+            "description": "The photo"
+          },
+          "404": {
+            "description": "No such photo on a property the caller manages"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Own Photo",
+        "tags": [
+          "properties"
         ]
       }
     },

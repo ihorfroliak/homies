@@ -28,11 +28,12 @@ export function forwardedHeaders(ctx: CallContext): Headers {
 }
 
 /** Raw call used by the BFF proxy: the path is already validated against the allowlist. */
-export async function backendFetch(path: string, init: { method: string; ctx: CallContext; body?: BodyInit | null; contentType?: string | null; signal?: AbortSignal }): Promise<Response> {
+export async function backendFetch(path: string, init: { method: string; ctx: CallContext; body?: BodyInit | null; contentType?: string | null; signal?: AbortSignal; timeoutMs?: number }): Promise<Response> {
   const env = serverEnv();
   const headers = forwardedHeaders(init.ctx);
   if (init.contentType) headers.set("content-type", init.contentType);
-  const signal = init.signal ? AbortSignal.any([init.signal, AbortSignal.timeout(env.apiTimeoutMs)]) : AbortSignal.timeout(env.apiTimeoutMs);
+  const deadline = AbortSignal.timeout(init.timeoutMs ?? env.apiTimeoutMs);
+  const signal = init.signal ? AbortSignal.any([init.signal, deadline]) : deadline;
   return fetch(`${env.apiInternalUrl}${path}`, {
     method: init.method,
     headers,

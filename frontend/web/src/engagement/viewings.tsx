@@ -97,7 +97,7 @@ export function ContextSwitch({ provider = false }: { provider?: boolean }) {
   const { user } = useSession();
   const messages = useResource<Schema<"ProviderListingOut">[]>(user ? "/v1/me/classifieds?scope=MANAGE_MESSAGES" : null, user?.id);
   const viewings = useResource<Schema<"ProviderListingOut">[]>(user ? "/v1/me/classifieds?scope=MANAGE_VIEWINGS" : null, user?.id);
-  if (provider) return <nav className={styles.actions} aria-label={e.seeker}><Link href="/wiadomosci">{e.seeker}</Link>{Boolean(messages.data?.length) && <Link href="/panel/leady">{e.inbox}</Link>}{Boolean(viewings.data?.length) && <Link href="/panel/ogladania">{e.providerViewings}</Link>}</nav>;
+  if (provider) return <nav className={styles.actions} aria-label={e.seeker}><Link href="/wiadomosci">{e.seeker}</Link><Link href="/panel/oferty">{e.myListings}</Link>{Boolean(messages.data?.length) && <Link href="/panel/leady">{e.inbox}</Link>}{Boolean(viewings.data?.length) && <Link href="/panel/ogladania">{e.providerViewings}</Link>}</nav>;
   return messages.data?.length || viewings.data?.length ? <Link href={messages.data?.length ? "/panel/leady" : "/panel/ogladania"}>{e.panel}</Link> : null;
 }
 export function ViewingsPage({ provider = false }: { provider?: boolean }) { return <div className={`container ${styles.page}`}><h1>{provider ? e.providerViewings : e.myViewings}</h1><RequireSession><ContextSwitch provider={provider} />{provider ? <ProviderViewings /> : <MyViewings />}</RequireSession></div>; }

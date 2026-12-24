@@ -72,6 +72,7 @@ export default function HomePage() {
         <section className={styles.owner} aria-labelledby="dla-wlascicieli">
           <h2 id="dla-wlascicieli">{t.addListing.heading}</h2>
           <p>{t.addListing.body}</p>
+          <Link className="btn btn--primary" href="/panel/oferty/nowa">{t.addListing.cta}</Link>
         </section>
       </div>
     </>

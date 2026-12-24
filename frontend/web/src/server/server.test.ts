@@ -101,6 +101,15 @@ describe("bff routes", () => {
     expect(matchRoute("GET", "/v1/me")?.auth).toBe("required");
   });
 
+  it("opens the owner's panel for a signed-in caller, and the large body only for photos (OWN-001)", () => {
+    const owner = [["POST", "/v1/me/host"], ["PUT", "/v1/me/legal-identity"], ["POST", "/v1/properties"], ["POST", "/v1/properties/a/classifieds"], ["GET", "/v1/properties/a/media/b/content"], ["PUT", "/v1/classifieds/a/content"], ["PUT", "/v1/classifieds/a/price"], ["POST", "/v1/classifieds/a/publish"], ["DELETE", "/v1/classifieds/a/viewing-windows/b"]];
+    for (const [method, path] of owner) expect(matchRoute(method!, path!)?.auth, path).toBe("required");
+    expect(matchRoute("POST", "/v1/properties/a/media")?.upload).toBe(true);
+    expect(BFF_ROUTES.filter((r) => r.upload)).toHaveLength(1);
+    expect(matchRoute("DELETE", "/v1/properties/a")).toBeUndefined();
+    expect(matchRoute("POST", "/v1/properties/a/media/b/content")).toBeUndefined();
+  });
+
   it("never proxies admin routes", () => {
     for (const route of BFF_ROUTES) expect(route.pattern.source).not.toContain("admin");
   });

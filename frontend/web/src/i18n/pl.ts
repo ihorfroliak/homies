@@ -26,6 +26,7 @@ export const pl = {
     viewings: "Oglądania",
     account: "Konto",
     addListing: "Dodaj ofertę",
+    forOwners: "Dla właścicieli",
     help: "Pomoc",
     signIn: "Zaloguj się",
     signOut: "Wyloguj się",
@@ -123,8 +124,8 @@ export const pl = {
   },
   addListing: {
     heading: "Masz mieszkanie na wynajem?",
-    // Owner flow is a later slice; the CTA names it without linking a dead route.
-    body: "Dodawanie ofert przez właścicieli uruchomimy wkrótce.",
+    body: "Dodaj je za darmo. Podajesz dane i koszty, Homies sprawdza prawo do mieszkania, a najemcy umawiają oglądanie w Twoich godzinach.",
+    cta: "Dodaj mieszkanie",
   },
   results: {
     headingCountry: "Mieszkania na wynajem",

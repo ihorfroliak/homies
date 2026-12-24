@@ -14,6 +14,9 @@ export const dynamic = "force-dynamic";
 
 const PASS_RESPONSE_HEADERS = ["content-type", "retry-after", "x-request-id", "etag"];
 const MAX_BODY_BYTES = 64 * 1024;
+// The backend refuses anything over its own media_max_bytes (10 MB) too.
+const MAX_UPLOAD_BYTES = 10_000_000;
+const UPLOAD_TIMEOUT_MS = 60_000;
 
 type Params = { params: Promise<{ path: string[] }> };
 
@@ -28,7 +31,7 @@ async function handle(request: Request, { params }: Params): Promise<Response> {
 
   let body: Uint8Array<ArrayBuffer> | null = null;
   if (request.method !== "GET" && request.method !== "HEAD") {
-    body = await readCapped(request, MAX_BODY_BYTES);
+    body = await readCapped(request, route.upload ? MAX_UPLOAD_BYTES : MAX_BODY_BYTES);
     if (body === null) return Response.json({ detail: "Request too large" }, { status: 413 });
   }
 
@@ -43,6 +46,7 @@ async function handle(request: Request, { params }: Params): Promise<Response> {
         body,
         contentType: request.headers.get("content-type"),
         signal: request.signal,
+        timeoutMs: route.upload ? UPLOAD_TIMEOUT_MS : undefined,
       }),
     );
   } catch (error) {

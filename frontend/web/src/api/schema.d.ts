@@ -103,6 +103,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/admin/media": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Pending Photos
+         * @description New photos waiting for approval, oldest first. The picture itself is
+         *     /admin/moderation/media/{id}/content, where every view is audited.
+         */
+        get: operations["pending_photos_v1_admin_media_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/admin/media/{asset_id}/approve": {
         parameters: {
             query?: never;
@@ -330,6 +351,47 @@ export interface paths {
         get: operations["property_authorities_v1_admin_properties__property_id__authorities_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/property-authorities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ownership Claims
+         * @description Claims in force by verification state, oldest first.
+         */
+        get: operations["ownership_claims_v1_admin_property_authorities_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/admin/property-authorities/{authority_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reject Claim
+         * @description The check did not confirm the claim. The owner keeps the draft and can be
+         *     verified later; a claim already verified is revoked, which takes listings down.
+         */
+        post: operations["reject_claim_v1_admin_property_authorities__authority_id__reject_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -590,6 +652,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/classifieds/{listing_id}/viewing-schedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Schedule
+         * @description Settings and windows as the provider wrote them (OWN-001).
+         */
+        get: operations["get_schedule_v1_classifieds__listing_id__viewing_schedule_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/classifieds/{listing_id}/viewing-settings": {
         parameters: {
             query?: never;
@@ -642,6 +724,26 @@ export interface paths {
         /** Add Window */
         post: operations["add_window_v1_classifieds__listing_id__viewing_windows_post"];
         delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/classifieds/{listing_id}/viewing-windows/{window_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Window
+         * @description Stop offering these hours. Viewings already requested or confirmed stay.
+         */
+        delete: operations["delete_window_v1_classifieds__listing_id__viewing_windows__window_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -756,6 +858,26 @@ export interface paths {
          *     Tightening that is a product call, not a technical gap.
          */
         post: operations["reveal_contact_v1_classifieds__offer_id__contact_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/classifieds/{offer_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Content
+         * @description Title and description, in any status but archived. Not a confirmation.
+         */
+        put: operations["change_content_v1_classifieds__offer_id__content_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1127,6 +1249,27 @@ export interface paths {
         get: operations["my_classifieds_v1_me_classifieds_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/me/host": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Become Host
+         * @description Let this account prepare listings. It grants no right over any property:
+         *     each claim is still checked by Homies before anything can be published.
+         */
+        post: operations["become_host_v1_me_host_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1724,6 +1867,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/properties/{property_id}/media/{asset_id}/content": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Own Photo
+         * @description A photo as its uploader sees it before Homies approves it; the public
+         *     address serves approved photos only. Sanitised bytes, never cached.
+         */
+        get: operations["own_photo_v1_properties__property_id__media__asset_id__content_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/properties/{property_id}/spaces": {
         parameters: {
             query?: never;
@@ -1986,6 +2150,43 @@ export interface components {
              * Format: date-time
              */
             starts_at: string;
+        };
+        /** ClaimOut */
+        ClaimOut: {
+            /** Account Email */
+            account_email: string | null;
+            /** Account Phone */
+            account_phone: string | null;
+            /** Address */
+            address: string;
+            /** Authority Type */
+            authority_type: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Holder Display Name */
+            holder_display_name: string;
+            /** Holder Name */
+            holder_name: string | null;
+            /** Id */
+            id: string;
+            /** Listings */
+            listings: components["schemas"]["ListingRef"][];
+            /** Property Id */
+            property_id: string;
+            /** Unit Number */
+            unit_number: string | null;
+            /** Verification State */
+            verification_state: string;
+        };
+        /** ClaimPage */
+        ClaimPage: {
+            /** Items */
+            items: components["schemas"]["ClaimOut"][];
+            /** Total */
+            total: number;
         };
         /** ClassifiedCreate */
         ClassifiedCreate: {
@@ -2308,6 +2509,19 @@ export interface components {
             /** Offer Id */
             offer_id: string;
         };
+        /**
+         * ContentUpdate
+         * @description `expected_version` as for a price change: an edit made against an older
+         *     version loses with 409 instead of overwriting.
+         */
+        ContentUpdate: {
+            /** Description */
+            description: string;
+            /** Expected Version */
+            expected_version: number;
+            /** Title */
+            title: string;
+        };
         /** ConversationContextOut */
         ConversationContextOut: {
             /** Id */
@@ -2587,6 +2801,15 @@ export interface components {
             moderation_state: string;
             /** Sort Order */
             sort_order: number;
+        };
+        /** ListingRef */
+        ListingRef: {
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
+            /** Title */
+            title: string;
         };
         /**
          * ListingReportIn
@@ -3050,6 +3273,24 @@ export interface components {
              */
             outcome: "COMPLETED" | "NO_SHOW";
         };
+        /** PendingPhoto */
+        PendingPhoto: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Height Px */
+            height_px: number | null;
+            /** Id */
+            id: string;
+            /** Listings */
+            listings: components["schemas"]["ListingRef"][];
+            /** Property Id */
+            property_id: string;
+            /** Width Px */
+            width_px: number | null;
+        };
         /**
          * PhoneVerificationStart
          * @description E.164 only. A free-text number cannot be compared for uniqueness, and
@@ -3058,6 +3299,13 @@ export interface components {
         PhoneVerificationStart: {
             /** Phone */
             phone: string;
+        };
+        /** PhotoPage */
+        PhotoPage: {
+            /** Items */
+            items: components["schemas"]["PendingPhoto"][];
+            /** Total */
+            total: number;
         };
         /** PreferenceOut */
         PreferenceOut: {
@@ -3612,6 +3860,11 @@ export interface components {
              */
             role: "guest" | "host";
         };
+        /** RejectIn */
+        RejectIn: {
+            /** Reason */
+            reason: string;
+        };
         /**
          * ReportOut
          * @description The reporter's view: never the decision, the action, other reports or
@@ -3811,6 +4064,15 @@ export interface components {
             query?: string | null;
             /** Status */
             status?: ("active" | "paused") | null;
+        };
+        /**
+         * ScheduleOut
+         * @description The provider's own schedule: null settings mean viewings are not offered.
+         */
+        ScheduleOut: {
+            settings: components["schemas"]["SettingsOut"] | null;
+            /** Windows */
+            windows: components["schemas"]["WindowOut"][];
         };
         /** SettingsIn */
         SettingsIn: {
@@ -4296,6 +4558,38 @@ export interface operations {
             };
         };
     };
+    pending_photos_v1_admin_media_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PhotoPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     approve_v1_admin_media__asset_id__approve_post: {
         parameters: {
             query?: never;
@@ -4708,6 +5002,79 @@ export interface operations {
                 content: {
                     "application/json": unknown;
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ownership_claims_v1_admin_property_authorities_get: {
+        parameters: {
+            query?: {
+                state?: "UNVERIFIED" | "VERIFIED" | "REJECTED";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClaimPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_claim_v1_admin_property_authorities__authority_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                authority_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Verified or no longer in force: revoke instead */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -5207,6 +5574,37 @@ export interface operations {
             };
         };
     };
+    get_schedule_v1_classifieds__listing_id__viewing_schedule_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     put_settings_v1_classifieds__listing_id__viewing_settings_put: {
         parameters: {
             query?: never;
@@ -5318,6 +5716,36 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["WindowOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_window_v1_classifieds__listing_id__viewing_windows__window_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                listing_id: string;
+                window_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -5586,6 +6014,55 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    change_content_v1_classifieds__offer_id__content_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                offer_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ContentUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClassifiedOut"];
+                };
+            };
+            /** @description Offer not found, or not the caller's. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Changed by someone else, or archived. */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
             };
         };
     };
@@ -6257,6 +6734,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    become_host_v1_me_host_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["UserOut"];
                 };
             };
         };
@@ -7408,6 +7905,46 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["MediaAssetOut"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    own_photo_v1_properties__property_id__media__asset_id__content_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                property_id: string;
+                asset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The photo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "image/*": unknown;
+                };
+            };
+            /** @description No such photo on a property the caller manages */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
