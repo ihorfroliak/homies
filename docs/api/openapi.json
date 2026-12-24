@@ -6202,6 +6202,30 @@
         ],
         "title": "WindowOut",
         "type": "object"
+      },
+      "WorkOut": {
+        "description": "How much waits, as numbers only: no private data, so nothing to audit.",
+        "properties": {
+          "moderation_targets": {
+            "title": "Moderation Targets",
+            "type": "integer"
+          },
+          "ownership_claims": {
+            "title": "Ownership Claims",
+            "type": "integer"
+          },
+          "photos": {
+            "title": "Photos",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ownership_claims",
+          "photos",
+          "moderation_targets"
+        ],
+        "title": "WorkOut",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -7299,6 +7323,32 @@
           }
         ],
         "summary": "List Users",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/v1/admin/work": {
+      "get": {
+        "operationId": "work_waiting_v1_admin_work_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Work Waiting",
         "tags": [
           "admin"
         ]

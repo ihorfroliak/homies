@@ -19,8 +19,29 @@ from app.core.security import require_role
 from app.modules.identity.models import LegalParty, PersonLegalParty, User
 from app.modules.media.models import MediaAsset
 from app.modules.properties.models import ClassifiedOffer, Property, PropertyAuthority
+from app.modules.trust import moderation
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_role("admin"))])
+
+
+class WorkOut(BaseModel):
+    """How much waits, as numbers only: no private data, so nothing to audit."""
+
+    ownership_claims: int
+    photos: int
+    moderation_targets: int
+
+
+@router.get("/work", response_model=WorkOut)
+def work_waiting(db: Session = Depends(get_db)):
+    return WorkOut(
+        ownership_claims=db.scalar(select(func.count()).select_from(PropertyAuthority).where(
+            PropertyAuthority.status == "ACTIVE",
+            PropertyAuthority.verification_state == "UNVERIFIED")) or 0,
+        photos=db.scalar(select(func.count()).select_from(MediaAsset).where(
+            MediaAsset.moderation_state == "PENDING", MediaAsset.archived_at.is_(None))) or 0,
+        moderation_targets=moderation.queue(db, limit=1, offset=0)[1],
+    )
 
 
 class ListingRef(BaseModel):

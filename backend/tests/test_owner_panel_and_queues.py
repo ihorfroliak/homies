@@ -64,6 +64,9 @@ def test_a_person_from_a_code_to_a_published_flat_with_a_photo(client, owner, ad
     asset = photo(client, owner, prop)
     assert client.post(f"/v1/classifieds/{offer}/publish", headers=auth(owner)).status_code == 403
 
+    assert ok(client.get("/v1/admin/work", headers=auth(admin))) == {
+        "ownership_claims": 1, "photos": 1, "moderation_targets": 0}
+    assert client.get("/v1/admin/work", headers=auth(owner)).status_code == 403
     claims = ok(client.get("/v1/admin/property-authorities", headers=auth(admin)))
     claim = claims["items"][0]
     assert claims["total"] == 1
