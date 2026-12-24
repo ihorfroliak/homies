@@ -530,4 +530,4 @@ def test_one_migration_head_and_it_is_the_release_head():
     heads = ScriptDirectory.from_config(alembic_config()).get_heads()
     manifest = json.loads(release.MANIFEST_PATH.read_text(encoding="utf-8"))
     # AUTH-001's sign-in codes follow BP-5's cancellation source.
-    assert heads == [manifest["schema_head"]] == ["5b1d9e7c3a42"]
+    assert heads == [manifest["schema_head"]] == ["7e2c4a9d1f60"]

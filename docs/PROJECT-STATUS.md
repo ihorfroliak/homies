@@ -453,4 +453,4 @@ DEP-002 (`claude/DEP-002-security-refresh`) clears the critical Next.js advisori
 
 ## 2026-12-24 — AUTH-001, OWN-001 and ADM-001 candidates
 
-[AUTH-001](tasks/AUTH-001-code-sign-in.md) (`claude/AUTH-001-code-sign-in`), [OWN-001](tasks/OWN-001-owner-panel.md) (`claude/OWN-001-owner-panel`) and [ADM-001](tasks/ADM-001-admin-app.md) (`claude/ADM-001-admin-app`) are stacked on FE-VIS-002. Codex audit mandatory for all three, OPEN. No merge or deployment; NOT READY / NOT DEPLOYED unchanged.
+[AUTH-001](tasks/AUTH-001-code-sign-in.md) (`claude/AUTH-001-code-sign-in`), [OWN-001](tasks/OWN-001-owner-panel.md) (`claude/OWN-001-owner-panel`) and [ADM-001](tasks/ADM-001-admin-app.md) (`claude/ADM-001-admin-app`) are stacked on FE-VIS-002. Superseded gate: Codex audit is on request (D-115). [LAUNCH-001](tasks/LAUNCH-001-pre-launch.md) (`claude/LAUNCH-001-pre-launch`) sits on top and is the single integration candidate for `main`. No merge or deployment; NOT READY / NOT DEPLOYED unchanged.

@@ -19,10 +19,12 @@ from app.core.security import (
     new_refresh_token,
     verify_password,
 )
-from app.modules.identity import sign_in, verification
+from app.modules.identity import second_factor, sign_in, verification
 from app.modules.identity.models import PersonLegalParty, RefreshToken, User
 from app.modules.identity.parties import personal_party
 from app.modules.identity.schemas import (
+    AdminAccess,
+    AdminLogin,
     CodeConfirm,
     CodeStart,
     CodeTokens,
@@ -79,8 +81,8 @@ def register(body: RegisterRequest, db: Session = Depends(get_db)):
     return user
 
 
-@router.post("/auth/login", response_model=TokenPair)
-def login(body: LoginRequest, db: Session = Depends(get_db)):
+def _password_login(body: LoginRequest, db: Session) -> tuple[User, str]:
+    """The account behind a right password, and its failed-attempts bucket."""
     # Layered with the per-IP limit applied in middleware (SEC-01). This bucket
     # is keyed by the submitted address and spent only by FAILED attempts, so:
     #   - a distributed attack on one account still hits a ceiling;
@@ -101,7 +103,46 @@ def login(body: LoginRequest, db: Session = Depends(get_db)):
     if user is None or not verify_password(body.password, user.password_hash):
         limiter.check(account_key, AUTH_LOGIN_ACCOUNT)  # only failures cost a token
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid credentials")
+    return user, account_key
+
+
+def _refuse_admin(db: Session, user: User, account_key: str, reason: str) -> HTTPException:
+    """A right password with something else wrong: the caller hears the usual
+    answer, the audit log hears the truth."""
+    limiter.check(account_key, AUTH_LOGIN_ACCOUNT)
+    db.rollback()
+    audit(db, actor=user.id, action="admin.sign_in_refused", entity_type="user",
+          entity_id=user.id, data={"reason": reason})
+    db.commit()
+    return HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid credentials")
+
+
+@router.post("/auth/login", response_model=TokenPair)
+def login(body: LoginRequest, db: Session = Depends(get_db)):
+    user, account_key = _password_login(body, db)
+    if user.role == "admin" and second_factor.applies(db, user):
+        raise _refuse_admin(db, user, account_key, "PUBLIC_SIGN_IN")
     return _issue_tokens(db, user)
+
+
+@router.post("/auth/login/admin", response_model=AdminAccess)
+def admin_login(body: AdminLogin, db: Session = Depends(get_db)):
+    """Password and authenticator code in one step (LAUNCH-001). One 401 for a
+    wrong password, a wrong or used code, a missing authenticator and an
+    ordinary account."""
+    user, account_key = _password_login(body, db)
+    if user.role != "admin":
+        limiter.check(account_key, AUTH_LOGIN_ACCOUNT)
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid credentials")
+    required = second_factor.applies(db, user)
+    if required and not second_factor.redeem(db, user, body.code):
+        raise _refuse_admin(db, user, account_key, "SECOND_FACTOR")
+    audit(db, actor=user.id, action="admin.signed_in", entity_type="user", entity_id=user.id,
+          data={"second_factor": required})
+    db.commit()
+    return AdminAccess(
+        access_token=create_access_token(user.id, user.role, second_factor=required),
+        expires_in=settings.access_token_ttl_seconds)
 
 
 def _code_target(body: CodeStart) -> tuple[sign_in.SignInChannel, str]:
@@ -173,6 +214,9 @@ def refresh(body: RefreshRequest, db: Session = Depends(get_db)):
     user = db.get(User, stored.user_id)
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "User no longer exists")
+    if user.role == "admin" and second_factor.applies(db, user):
+        db.commit()  # the presented token stays spent
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid refresh token")
     return _issue_tokens(db, user)
 
 

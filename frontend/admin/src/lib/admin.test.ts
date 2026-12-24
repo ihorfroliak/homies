@@ -21,22 +21,22 @@ beforeEach(() => { jar.values.clear(); jar.set.mockReset(); vi.stubGlobal("fetch
 afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
 describe("signing in", () => {
-  const answer = (role: string, login = 200) => fetchMock.mockImplementation(async (url) => String(url).endsWith("/auth/login") ? json({ access_token: "acc", refresh_token: "ref", expires_in: 1800 }, login) : json({ id: "a", role }));
+  const answer = (login = 200) => fetchMock.mockImplementation(async () => json(login === 200 ? { access_token: "acc", expires_in: 1800 } : { detail: "Invalid credentials" }, login));
 
-  it("keeps only the short access token, out of reach of scripts and other sites", async () => {
-    answer("admin");
-    await expect(signIn({}, form({ email: "a@example.com", password: "x" }))).rejects.toThrow("REDIRECT /");
+  it("uses the administrators' door with the code, and keeps the token out of reach of scripts and other sites", async () => {
+    answer();
+    await expect(signIn({}, form({ email: "a@example.com", password: "x", code: " 123456 " }))).rejects.toThrow("REDIRECT /");
     expect(jar.set.mock.calls).toEqual([[SESSION_COOKIE, "acc", { httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: 1770 }]]);
+    expect(sent()).toHaveLength(1); expect(sent()[0]!.url).toMatch(/\/v1\/auth\/login\/admin$/); expect(sent()[0]!.body).toEqual({ email: "a@example.com", password: "x", code: "123456" });
   });
 
-  it("gives an ordinary account no session, and the same answer as a wrong password", async () => {
-    answer("host"); const ordinary = await signIn({}, form({ email: "a@example.com", password: "x" }));
-    answer("admin", 401); const wrong = await signIn({}, form({ email: "a@example.com", password: "x" }));
-    expect(ordinary.error).toBeTruthy(); expect(ordinary).toEqual(wrong); expect(jar.set).not.toHaveBeenCalled();
+  it("keeps no session after a refusal and does not say which part was wrong", async () => {
+    answer(401); const wrong = await signIn({}, form({ email: "a@example.com", password: "x" }));
+    expect(wrong.error).toContain("Nie udało się zalogować"); expect(jar.set).not.toHaveBeenCalled();
   });
 
   it("sends the person's own address to the rate limiter only behind a declared proxy", async () => {
-    answer("host"); await signIn({}, form({})); expect(sent()[0]!.headers.get("x-forwarded-for")).toBeNull();
+    answer(401); await signIn({}, form({})); expect(sent()[0]!.headers.get("x-forwarded-for")).toBeNull();
     fetchMock.mockClear(); vi.stubEnv("TRUST_PROXY_HOPS", "1"); await signIn({}, form({})); expect(sent()[0]!.headers.get("x-forwarded-for")).toBe("203.0.113.7");
   });
 });

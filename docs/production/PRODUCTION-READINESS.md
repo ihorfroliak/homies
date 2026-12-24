@@ -66,7 +66,9 @@ unknown variables are ignored).
 | `WEBHOOK_SECRET` | **secret** | yes (≥ 16) | legacy simulated webhook |
 | `PAYMENT_PROVIDER`, `STRIPE_API_KEY`, `STRIPE_WEBHOOK_SECRET` | secret (Stripe) | no (dormant) | live keys refused outside `production` |
 | `EMAIL_PROVIDER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_FROM` | public | no | `stub` by default; no provider activated |
-| `SMTP_PASSWORD` | **secret** | only with SMTP | not validated (gap) |
+| `SMTP_PASSWORD` | **secret** | only with SMTP | start refused without it and `SMTP_HOST` |
+| `SMS_PROVIDER`, `SMSAPI_SENDER` | public | no | `stub` by default; no provider activated |
+| `SMSAPI_TOKEN` | **secret** | only with `SMS_PROVIDER=smsapi` | start refused without it |
 | `RATE_LIMIT_ENABLED`, `TRUST_PROXY_HOPS` | public | yes (decide per ingress) | `TRUST_PROXY_HOPS` must equal the real proxy depth |
 | `NOTIFICATION_*`, `LISTING_FRESHNESS_*` | public | no | worker switches and tuning |
 | `CONTACT_REVEAL_DAILY_QUOTA`, `CONVERSATION_DAILY_QUOTA` | public | no | abuse bounds |

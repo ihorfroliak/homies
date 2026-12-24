@@ -132,16 +132,17 @@ def test_the_image_has_no_placeholder_build_identity():
 
 
 def test_this_release_declares_its_rollback_honestly(graph):
-    """AUTH-001 only adds, but the old release cannot serve an account without an e-mail."""
+    """LAUNCH-001 only adds, but the old release admits administrators with a password alone."""
     manifest = _parse(graph)
     assert manifest.schema_transition == release.EXPAND
     assert manifest.rollback_to_previous == release.BLOCKED
     assert manifest.rollback_allowed() is False
     assert manifest.schema_head == manifest.minimum_schema == manifest.maximum_schema \
-        == "5b1d9e7c3a42"
-    assert manifest.previous_schema_head == "23e89acb98b4"
-    this = graph.steps["5b1d9e7c3a42"]
-    assert (this.schema_transition, this.rollback_to_previous) == ("EXPAND", "BLOCKED")
+        == "7e2c4a9d1f60"
+    assert manifest.previous_schema_head == "5b1d9e7c3a42"
+    for revision in ("7e2c4a9d1f60", "5b1d9e7c3a42"):
+        this = graph.steps[revision]
+        assert (this.schema_transition, this.rollback_to_previous) == ("EXPAND", "BLOCKED")
     # BP-5 keeps its own immutable declaration.
     step = graph.steps["23e89acb98b4"]
     assert step.down_revision == "11d778ab87a3"
@@ -150,7 +151,7 @@ def test_this_release_declares_its_rollback_honestly(graph):
     previous = graph.steps["11d778ab87a3"]
     assert previous.down_revision == "a3c5e7f9b1d4"
     assert (previous.schema_transition, previous.rollback_to_previous) == ("EXPAND", "BLOCKED")
-    assert MANIFEST["previous_release"]["id"] == "BP-5"
+    assert MANIFEST["previous_release"]["id"] == "AUTH-001"
     for retained in ("ROLLBACK BLOCKED", "duplicate-send", "TASK-015 safety barriers", "BB-11"):
         assert retained in MANIFEST["rollback_note"]
 
@@ -264,9 +265,9 @@ def test_rollback_metadata_fails_closed(case, data, allowed):
 
 def test_every_migration_has_valid_declarations(graph):
     # REGISTRY classifies the 26 steps before PR-002; every later step
-    # (PR-002 lineage, TASK-015 moderation, BP-10 key, BP-5 source and
-    # AUTH-001 sign-in codes) declares itself.
-    assert len(graph.steps) == len(REGISTRY) + 5
+    # (PR-002 lineage, TASK-015 moderation, BP-10 key, BP-5 source,
+    # AUTH-001 sign-in codes and LAUNCH-001 second factor) declares itself.
+    assert len(graph.steps) == len(REGISTRY) + 6
     for step in graph.steps.values():
         assert step.schema_transition in release.STEP_TRANSITIONS
         assert step.rollback_to_previous in release.ROLLBACK_VALUES

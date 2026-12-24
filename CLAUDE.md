@@ -51,7 +51,8 @@ read-only-by-default auditor.
 5. **Exact-SHA handoff.** Reports end with the full commit SHA to audit and
    `DEPLOYMENT STATUS`. Report only tests actually run; mutation runs need a
    green baseline and count only real test failures.
-6. **High-risk changes** (05 §9 list) are not final until Codex audits them.
+6. **High-risk changes** (05 §9 list) need adversarial tests by Claude and a plain
+   list of what was not checked; a Codex audit only when the founder asks (D-115).
 7. **Legacy dormant.** `booking`, `payments`, `ledger`, the short-stay
    `listings` module, `admin/legacy.py` and `identity/host_payouts.py` are
    `LEGACY_DORMANT — DO NOT EXTEND FOR PHASE 1`. The deployable app is

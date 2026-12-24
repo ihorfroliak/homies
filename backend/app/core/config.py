@@ -127,6 +127,11 @@ class Settings(BaseSettings):
     smtp_user: str = ""
     smtp_password: str = ""
     smtp_from: str = "noreply@homies.example"
+    # LAUNCH-001: real SMS go through SMSAPI.pl; the token is a secret and the
+    # sender name must be active on that account.
+    sms_provider: str = "stub"  # stub | smsapi
+    smsapi_token: str = ""
+    smsapi_sender: str = ""
     # Free board: how many DIFFERENT LISTINGS' contact numbers one account may
     # uncover in a rolling 24 h (the unit is the listing, not the owner or the
     # number: two listings of one owner count twice — TASK-001 §17.5; a
@@ -340,6 +345,11 @@ def validate_security_config(cfg: "Settings | None" = None) -> None:
     # PR-001 / PR-001R F4: a production-like process must be told where its
     # database is, and must not be pointed at the repository's development one.
     problems.extend(development_database_problems(cfg.database_url))
+    if cfg.sms_provider == "smsapi":
+        _check("SMSAPI_TOKEN", cfg.smsapi_token, min_length=16)
+    if cfg.email_provider == "smtp":
+        _check("SMTP_HOST", cfg.smtp_host, min_length=1)
+        _check("SMTP_PASSWORD", cfg.smtp_password, min_length=8)
 
     if cfg.payment_provider == "stripe":
         _check("STRIPE_API_KEY", cfg.stripe_api_key, min_length=16)

@@ -16,6 +16,18 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class AdminLogin(LoginRequest):
+    # Optional only in development, before the account has an authenticator.
+    code: str | None = Field(default=None, max_length=12)
+
+
+class AdminAccess(BaseModel):
+    """No refresh token: an administrator signs in again when this expires."""
+
+    access_token: str
+    expires_in: int
+
+
 class RefreshRequest(BaseModel):
     refresh_token: str
 

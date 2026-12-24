@@ -35,7 +35,7 @@ test.describe.configure({ mode: "serial" });
 test("only an administrator gets in, and the session is out of reach of scripts", async ({ page, context }) => {
   await page.goto("/wlasnosc"); await expect(page).toHaveURL(/\/logowanie$/); await scan(page);
   await signIn(page, manifest().accounts.provider!);
-  await expect(page.getByRole("alert").filter({ hasText: "konto bez dostępu" })).toBeVisible();
+  await expect(page.getByRole("alert").filter({ hasText: "Nie udało się zalogować" })).toBeVisible();
   expect(await context.cookies()).toEqual([]);
   expect((await page.request.get(`/media/${randomUUID()}`)).status()).toBe(401);
   await signIn(page, team());

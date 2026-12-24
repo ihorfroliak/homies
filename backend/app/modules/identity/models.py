@@ -133,6 +133,18 @@ class SignInCode(Base):
     )
 
 
+class AdminSecondFactor(Base):
+    """An administrator's authenticator (LAUNCH-001, identity/second_factor.py).
+    No key here: it is derived from this nonce and JWT_SECRET."""
+
+    __tablename__ = "admin_second_factors"
+
+    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id"), primary_key=True)
+    nonce: Mapped[str] = mapped_column(String(32))
+    last_step: Mapped[int] = mapped_column(BigInteger, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_now)
+
+
 # --- Legal parties (Domain Schema v1 §16–§17) ---------------------------------
 #
 # A User is an account: an email that can sign in. A LegalParty is someone who

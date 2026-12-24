@@ -30,12 +30,10 @@ function explain(error: unknown): Result {
 }
 
 export async function signIn(_: Result, form: FormData): Promise<Result> {
-  const refused = { error: "Nieprawidłowy e-mail lub hasło albo konto bez dostępu." };
+  const refused = { error: "Nie udało się zalogować. Sprawdź e-mail i hasło i wpisz nowy kod z aplikacji." };
   try {
-    const pair = await call<Schema<"TokenPair">>("/v1/auth/login", { method: "POST", body: { email: text(form, "email"), password: String(form.get("password") ?? "") } });
-    const me = await call<Schema<"UserOut">>("/v1/me", { token: pair.access_token });
-    if (me.role !== "admin") return refused;
-    // Only the short access token is kept: no refresh token means a forgotten browser is signed out within 30 minutes.
+    const pair = await call<Schema<"AdminAccess">>("/v1/auth/login/admin", { method: "POST", body: { email: text(form, "email"), password: String(form.get("password") ?? ""), code: text(form, "code") || null } });
+    // There is no refresh token: a forgotten browser is signed out within 30 minutes.
     (await cookies()).set(SESSION_COOKIE, pair.access_token, { httpOnly: true, secure: true, sameSite: "strict", path: "/", maxAge: Math.max(1, pair.expires_in - 30) });
   } catch (error) {
     if (error instanceof AdminError && [400, 401, 403, 422].includes(error.status)) return refused;

@@ -150,9 +150,10 @@ BP10_HEAD, PRE_BP10_HEAD = "11d778ab87a3", "a3c5e7f9b1d4"
 
 def test_the_real_chain_is_decided_by_ancestry(real):
     graph, m = real
-    # AUTH-001 reads/writes sign-in codes: migrate first, exact new head.
-    assert graph.head == m.schema_head == "5b1d9e7c3a42"
-    assert graph.steps[graph.head].down_revision == "23e89acb98b4"
+    # LAUNCH-001 reads the second factor on admin requests: migrate first, exact new head.
+    assert graph.head == m.schema_head == "7e2c4a9d1f60"
+    assert graph.steps[graph.head].down_revision == "5b1d9e7c3a42"
+    assert graph.steps["5b1d9e7c3a42"].down_revision == "23e89acb98b4"
     assert graph.steps["23e89acb98b4"].down_revision == BP10_HEAD
     assert release.evaluate(m, graph, [BP10_HEAD],
                             {r: graph.steps[r] for r in graph.ancestors(BP10_HEAD)}).code == TOO_OLD

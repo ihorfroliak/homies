@@ -105,6 +105,9 @@ to the canonical documents or a Task Contract.
 
 ## 9. High-risk changes need independent audit
 
+> Amended by the founder, 2026-12-24 (D-115): the audit below is on request, not a
+> standing gate. For these areas Claude's own adversarial tests are mandatory.
+
 Codex audit is mandatory before final acceptance for changes touching:
 authentication; authorisation; PropertyAuthority; payment; ledger; migrations
 that transform data; private identity data; exact property address; media or

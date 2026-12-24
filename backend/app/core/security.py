@@ -15,6 +15,10 @@ from app.core.db import get_db
 
 _SCRYPT_N, _SCRYPT_R, _SCRYPT_P = 2**14, 8, 1
 
+# Clocks of two servers differ, and one clock can step back (measured: 0.7 s in
+# containers): a token issued a moment ago must not look like one from the future.
+CLOCK_LEEWAY_SECONDS = 5
+
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
@@ -37,7 +41,7 @@ def verify_password(password: str, stored: str) -> bool:
     return hmac.compare_digest(digest.hex(), digest_hex)
 
 
-def create_access_token(user_id: str, role: str) -> str:
+def create_access_token(user_id: str, role: str, *, second_factor: bool = False) -> str:
     now = datetime.now(timezone.utc)
     payload = {
         "sub": user_id,
@@ -46,6 +50,8 @@ def create_access_token(user_id: str, role: str) -> str:
         "iat": now,
         "exp": now + timedelta(seconds=settings.access_token_ttl_seconds),
     }
+    if second_factor:
+        payload["mfa"] = True
     return jwt.encode(payload, settings.jwt_secret, algorithm="HS256")
 
 
@@ -68,7 +74,8 @@ def get_current_user(
     if credentials is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Missing bearer token")
     try:
-        payload = jwt.decode(credentials.credentials, settings.jwt_secret, algorithms=["HS256"])
+        payload = jwt.decode(credentials.credentials, settings.jwt_secret, algorithms=["HS256"],
+                             leeway=CLOCK_LEEWAY_SECONDS)
     except jwt.PyJWTError:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired token") from None
     if payload.get("type") != "access":
@@ -76,6 +83,13 @@ def get_current_user(
     user = db.get(User, payload["sub"])
     if user is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "User no longer exists")
+    if user.role == "admin" and payload.get("mfa") is not True:
+        # The one place every request passes: whatever issued this token, an
+        # administrator who must use a second factor did not (LAUNCH-001).
+        from app.modules.identity import second_factor
+
+        if second_factor.applies(db, user):
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Second factor required")
     return user
 
 

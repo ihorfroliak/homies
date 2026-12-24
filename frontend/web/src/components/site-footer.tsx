@@ -21,6 +21,8 @@ export function SiteFooter() {
           <div><h2>{t.footer.understand}</h2><ul>
             <li><Link href="/#koszty">{t.footer.costs}</Link></li>
             <li><Link href="/zrodla/mapa-krakowa">{t.footer.mapSource}</Link></li>
+            <li><Link href="/regulamin">{t.footer.terms}</Link></li>
+            <li><Link href="/prywatnosc">{t.footer.privacy}</Link></li>
           </ul></div>
         </nav>
       </div>

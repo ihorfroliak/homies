@@ -1,14 +1,14 @@
 {
   "manifest_version": 1,
-  "release": "AUTH-001 — sign-in codes and phone-only accounts",
-  "schema_head": "5b1d9e7c3a42",
-  "minimum_schema": "5b1d9e7c3a42",
-  "maximum_schema": "5b1d9e7c3a42",
+  "release": "LAUNCH-001 — owner panel, team app and administrators' second factor",
+  "schema_head": "7e2c4a9d1f60",
+  "minimum_schema": "7e2c4a9d1f60",
+  "maximum_schema": "7e2c4a9d1f60",
   "schema_transition": "EXPAND",
   "rollback_to_previous": "BLOCKED",
-  "rollback_note": "ROLLBACK BLOCKED. AUTH-001 opens accounts without an e-mail; the previous BP-5 release cannot serialize them and offers those people no way to sign in. BP-5 remains historically BARRIER/BLOCKED (immutable cancellation source), and BP-10's duplicate-send protection, the BB-11 all-serving-instances gate and the TASK-015 safety barriers remain mandatory. No deployment is authorized. Recovery is forward repair only.",
+  "rollback_note": "ROLLBACK BLOCKED. LAUNCH-001 requires a second factor from administrators; the previous AUTH-001 release would admit them with a password alone. AUTH-001 opens accounts without an e-mail; the BP-5 release before it cannot serialize them and offers those people no way to sign in. BP-5 remains historically BARRIER/BLOCKED (immutable cancellation source), and BP-10's duplicate-send protection, the BB-11 all-serving-instances gate and the TASK-015 safety barriers remain mandatory. No deployment is authorized. Recovery is forward repair only.",
   "previous_release": {
-    "id": "BP-5",
-    "schema_head": "23e89acb98b4"
+    "id": "AUTH-001",
+    "schema_head": "5b1d9e7c3a42"
   }
 }

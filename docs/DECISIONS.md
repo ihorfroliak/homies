@@ -207,3 +207,22 @@ IBB-001 remains the last formal baseline; BARRIER/rollback BLOCKED, technical
 debt, external beta gates and independent nonblocking notes remain; native
 vendor invocation remains NOT VERIFIED. FE-VIS-001 is not authorized.
 Production remains NOT READY and NOT DEPLOYED.
+
+## 2026-12-24 — D-115 no standing Codex audits; open questions delegated to Claude
+
+The founder, in chat: "Вже тепер без аудиту Кодексу … продовжуємо роботу тут, навіть без аудитів
+постійних", then "заверш всі незакінчені питання, прийми рішення, а потім все на ГітХаб".
+
+1. The mandatory Codex audit of 05 §9 no longer blocks work or acceptance. For the areas §9 lists Claude
+   runs its own adversarial tests and says in the task contract what was not checked. The founder can
+   ask for an independent audit at any time. Merging stays the founder's action.
+2. One pull request replaces Draft PRs #25 and #26, whose commits it contains.
+3. Administrators need a second factor outside development (LAUNCH-001).
+4. SMS: SMSAPI.pl. Polish company, prepaid 0.17 PLN net per SMS from a 49 PLN top-up (its price list,
+   read 2026-12-24; whether the listed 49 PLN monthly fee applies to prepaid must be asked). E-mail:
+   Scaleway Transactional Email over the existing SMTP adapter, hosted in France, from 0.25 EUR per 1000.
+   Accounts, contracts, keys and payment are the founder's; nothing is activated.
+5. Phone sign-in stays limited to +48 and +380.
+6. Terms and privacy policy exist as drafts, marked not in force, until a lawyer approves them.
+
+Not authorized by this entry: deployment, paid activation, production data.

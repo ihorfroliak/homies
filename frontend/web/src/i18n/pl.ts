@@ -41,6 +41,8 @@ export const pl = {
     allPlaces: "Wszystkie lokalizacje",
     costs: "Jak czytać koszty",
     mapSource: "Skąd pochodzą granice dzielnic",
+    terms: "Regulamin (projekt)",
+    privacy: "Prywatność (projekt)",
     scope: "Wynajem długoterminowy · Polska",
   },
   home: {

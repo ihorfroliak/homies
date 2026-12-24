@@ -36,10 +36,9 @@ against the land register, approves photos, and decides on reports without touch
 
 ## Not done, needed before real use
 
-- **No second factor and no network restriction.** An administrator is protected by a password and rate
-  limits only. Before production: MFA or access behind a VPN/identity proxy, and personal accounts.
+- No network restriction. The second factor came with [LAUNCH-001](LAUNCH-001-pre-launch.md).
 - One role, `admin`: no separate moderator role, no four-eyes rule.
-- Signing out forgets the token in the browser; the backend has no endpoint to revoke it. The refresh
-  token issued at sign-in is discarded, not revoked (SEC-SESSION-001).
+- Signing out forgets the token in the browser; the backend has no endpoint to revoke it. Since LAUNCH-001 no
+  refresh token is issued to administrators at all.
 - Reported users and properties have no screen; the API has no target view for them either.
 - The team contacts owners outside the system; documents are not stored.

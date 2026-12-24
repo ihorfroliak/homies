@@ -3,11 +3,16 @@ directly — only the worker does, at delivery time. Providers return a
 DeliveryResult so the worker can distinguish transient (retry) from permanent
 (dead) failures."""
 
+import hashlib
+import json
 import logging
 import smtplib
+import urllib.error
+import urllib.request
 from dataclasses import dataclass
 from email.message import EmailMessage
 from typing import Protocol
+from urllib.parse import urlencode
 
 from app.core.config import settings
 
@@ -109,15 +114,59 @@ class SmtpEmailChannel:
 
 class StubSmsChannel:
     def send(self, to, subject, body, idem_key) -> DeliveryResult:  # noqa: ARG002
-        log.info("sms[stub] to=%s idem=%s", to, idem_key)
+        log.info("sms[stub] recipient=%s idem=%s", "present" if to else "missing", idem_key)
         return DeliveryResult(ok=True)
+
+
+SMSAPI_URL = "https://api.smsapi.pl/sms.do"
+# Their documented codes. 53: this idx was already accepted, so the message is out.
+_SMSAPI_ALREADY_SENT = 53
+_SMSAPI_TRANSIENT = frozenset({52, 200, 201, 202, 203, 999})
+
+
+class SmsApiChannel:
+    """SMSAPI.pl (LAUNCH-001). `idx` with `check_idx` makes a retry after a lost
+    answer harmless. The result carries a machine reason only: no number, no
+    text, no token."""
+
+    def send(self, to, subject, body, idem_key) -> DeliveryResult:  # noqa: ARG002
+        if not to:
+            return DeliveryResult(ok=False, transient=False, error="no recipient number")
+        fields = {"to": to.lstrip("+"), "message": body, "encoding": "utf-8", "format": "json",
+                  "max_parts": "2", "check_idx": "1",
+                  "idx": hashlib.sha256(idem_key.encode()).hexdigest()[:40]}
+        if settings.smsapi_sender:
+            fields["from"] = settings.smsapi_sender
+        request = urllib.request.Request(  # noqa: S310 - a constant https address
+            SMSAPI_URL, data=urlencode(fields).encode(), method="POST",
+            headers={"Authorization": f"Bearer {settings.smsapi_token}"})
+        try:
+            with urllib.request.urlopen(request, timeout=10) as reply:  # noqa: S310
+                answer = json.loads(reply.read(65_536))
+        except urllib.error.HTTPError as e:
+            return DeliveryResult(ok=False, transient=e.code >= 500 or e.code == 429,
+                                  error=f"HTTPError:{e.code}")
+        except (OSError, ValueError) as e:  # URLError and timeouts are OSError
+            return DeliveryResult(ok=False, transient=True, error=type(e).__name__)
+        code = answer.get("error") if isinstance(answer, dict) else 0
+        if code is None and answer.get("count"):
+            return DeliveryResult(ok=True)
+        if code == _SMSAPI_ALREADY_SENT:
+            return DeliveryResult(ok=True)
+        known = code if isinstance(code, int) else 0
+        return DeliveryResult(ok=False, transient=known in _SMSAPI_TRANSIENT,
+                              error=f"SMSAPI:{known}")
 
 
 def _email_channel() -> Channel:
     return SmtpEmailChannel() if settings.email_provider == "smtp" else StubEmailChannel()
 
 
+def _sms_channel() -> Channel:
+    return SmsApiChannel() if settings.sms_provider == "smsapi" else StubSmsChannel()
+
+
 def channel_for(name: str) -> Channel:
-    return {"in_app": InAppChannel(), "email": _email_channel(), "sms": StubSmsChannel()}.get(
+    return {"in_app": InAppChannel(), "email": _email_channel(), "sms": _sms_channel()}.get(
         name, InAppChannel()
     )

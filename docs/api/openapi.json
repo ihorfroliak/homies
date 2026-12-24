@@ -1,6 +1,56 @@
 {
   "components": {
     "schemas": {
+      "AdminAccess": {
+        "description": "No refresh token: an administrator signs in again when this expires.",
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in"
+        ],
+        "title": "AdminAccess",
+        "type": "object"
+      },
+      "AdminLogin": {
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "maxLength": 12,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "password": {
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "password"
+        ],
+        "title": "AdminLogin",
+        "type": "object"
+      },
       "AreaOut": {
         "properties": {
           "country_code": {
@@ -7500,6 +7550,48 @@
           }
         },
         "summary": "Login",
+        "tags": [
+          "identity"
+        ]
+      }
+    },
+    "/v1/auth/login/admin": {
+      "post": {
+        "description": "Password and authenticator code in one step (LAUNCH-001). One 401 for a\nwrong password, a wrong or used code, a missing authenticator and an\nordinary account.",
+        "operationId": "admin_login_v1_auth_login_admin_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdminLogin"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminAccess"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Admin Login",
         "tags": [
           "identity"
         ]

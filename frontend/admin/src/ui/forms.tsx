@@ -26,6 +26,7 @@ export function SignInForm({ expired }: { expired: boolean }) {
       {expired && !result.error ? <p role="status">Sesja trwa 30 minut. Zaloguj się ponownie.</p> : null}
       <label className="t">E-mail<input name="email" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
       <label className="t">Hasło<input name="password" type="password" autoComplete="current-password" required /></label>
+      <label className="t">Kod z aplikacji<input name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} aria-describedby="code-hint" /><small id="code-hint" className="note">6 cyfr z Google Authenticator lub podobnej aplikacji.</small></label>
       <Said result={result} />
       <button className="b" data-kind="go" disabled={pending}>{pending ? "Logujemy…" : "Zaloguj się"}</button>
     </form>
