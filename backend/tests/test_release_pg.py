@@ -122,6 +122,7 @@ def test_bootstrap_from_ibb001_and_back(scratch_url, monkeypatch):  # noqa: F811
         "a3c5e7f9b1d4",
         "11d778ab87a3",
         "23e89acb98b4",
+        "5b1d9e7c3a42",
         _graph().head,
     ]
     assert len(_lineage(scratch_url)) == len(_graph().steps)
