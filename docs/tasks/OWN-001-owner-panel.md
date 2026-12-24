@@ -41,3 +41,9 @@ few minutes, always sees what happens next and who does it, and publishes with o
 - If the draft fails and the person leaves the page, the flat stays without a listing and is not shown.
 - The map pin is optional and needs a street map source; the current one is for development only.
 - Edited text of a published listing is visible at once; it is moderated after a report, not before.
+
+## Found on the way
+
+A page could wait forever for a silent backend: the deadline timer fired, but the patched `fetch` did not
+always hear the abort. Present before this task (same failure on AUTH-001). `src/server/deadline.ts` now
+ends the wait itself: 12 of 48 requests hung before, 0 of 432 after, against a backend that never answers.

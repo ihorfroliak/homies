@@ -4,6 +4,7 @@ import createClient from "openapi-fetch";
 
 import type { paths } from "@/api/schema";
 
+import { fetchWithin } from "./deadline";
 import { serverEnv } from "./env";
 
 /**
@@ -32,13 +33,11 @@ export async function backendFetch(path: string, init: { method: string; ctx: Ca
   const env = serverEnv();
   const headers = forwardedHeaders(init.ctx);
   if (init.contentType) headers.set("content-type", init.contentType);
-  const deadline = AbortSignal.timeout(init.timeoutMs ?? env.apiTimeoutMs);
-  const signal = init.signal ? AbortSignal.any([init.signal, deadline]) : deadline;
-  return fetch(`${env.apiInternalUrl}${path}`, {
+  return fetchWithin(init.timeoutMs ?? env.apiTimeoutMs, `${env.apiInternalUrl}${path}`, {
     method: init.method,
     headers,
     body: init.body ?? null,
-    signal,
+    parent: init.signal,
     cache: "no-store",
     redirect: "manual",
   });
@@ -50,6 +49,6 @@ export function backendClient(ctx: CallContext) {
   return createClient<paths>({
     baseUrl: env.apiInternalUrl,
     headers: Object.fromEntries(forwardedHeaders(ctx).entries()),
-    fetch: (request: Request) => fetch(request, { signal: AbortSignal.any([request.signal, AbortSignal.timeout(env.apiTimeoutMs)]), cache: "no-store" }),
+    fetch: (request: Request) => fetchWithin(env.apiTimeoutMs, request, { parent: request.signal, whole: true, cache: "no-store" }),
   });
 }
