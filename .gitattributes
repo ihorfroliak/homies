@@ -28,3 +28,6 @@ docs/reviews/FE003-client-final-review-46b187e.md -text
 docs/reviews/DEP001-independent-review-47b1be5.md -text
 
 docs/reviews/DEP001-independent-addendum-289b816.md -text
+*.sh text eol=lf
+ops/staging/Caddyfile text eol=lf
+frontend/Dockerfile text eol=lf

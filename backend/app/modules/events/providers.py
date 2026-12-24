@@ -7,6 +7,7 @@ import hashlib
 import json
 import logging
 import smtplib
+import ssl
 import urllib.error
 import urllib.request
 from dataclasses import dataclass
@@ -102,7 +103,7 @@ class SmtpEmailChannel:
         msg.set_content(body)
         try:
             with smtplib.SMTP(settings.smtp_host, settings.smtp_port, timeout=10) as s:
-                s.starttls()
+                s.starttls(context=ssl.create_default_context())
                 if settings.smtp_user:
                     s.login(settings.smtp_user, settings.smtp_password)
                 s.send_message(msg)

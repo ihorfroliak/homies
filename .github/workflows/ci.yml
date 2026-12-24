@@ -449,3 +449,27 @@ jobs:
       - name: API log on failure (synthetic data)
         if: failure()
         run: tail -n 60 "$RUNNER_TEMP/api.log"
+
+  # STAGE-001: the whole test server, from nothing: images, roles, migration, HTTPS,
+  # mailbox, checks, a second deployment over the first, and a restore drill.
+  # Invented secrets made on the runner; nothing is deployed anywhere.
+  staging:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ops/staging
+    steps:
+      - uses: actions/checkout@v4
+      - name: Secrets for this run only
+        run: ./prepare.sh site.localhost internal > /dev/null
+      - name: Deploy and check
+        run: ./deploy.sh
+      - name: Demo data, second deployment, restore drill
+        run: |
+          ./demo-data.sh
+          ./deploy.sh
+          ./restore.sh "$(ls backups/*.dump.enc | tail -1)" | tee /tmp/drill
+          grep -q " 12 listings" /tmp/drill
+      - name: Logs on failure (synthetic data)
+        if: failure()
+        run: GIT_SHA=$(git rev-parse HEAD) docker compose -f compose.yml logs --tail 40

@@ -1,0 +1,51 @@
+# The only door. Everything asks for the shared password first: this is a test
+# environment with unfinished legal texts, not a public site.
+{
+	admin off
+}
+
+(gate) {
+	tls {$TLS}
+	encode zstd gzip
+	basic_auth {
+		{$GATE_USER} {$GATE_HASH}
+	}
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+	request_body {
+		max_size 11MB
+	}
+}
+
+{$SITE_HOST} {
+	import gate
+	# Photos go straight to the backend, without the site's cookies or the gate password.
+	@photo path_regexp ^/v1/media/[A-Za-z0-9-]{1,64}$
+	handle @photo {
+		reverse_proxy api:8000 {
+			header_up -Authorization
+			header_up -Cookie
+		}
+	}
+	handle {
+		reverse_proxy web:3000 {
+			header_up -Authorization
+		}
+	}
+}
+
+{$ADMIN_HOST} {
+	import gate
+	reverse_proxy admin:3000 {
+		header_up -Authorization
+	}
+}
+
+{$MAIL_HOST} {
+	import gate
+	reverse_proxy mail:8025 {
+		header_up -Authorization
+	}
+}

@@ -1,0 +1,154 @@
+# Homies on one server (STAGE-001). Started by deploy.sh; settings and secrets in .env
+# (made by prepare.sh, never committed). Only Caddy is reachable from outside.
+name: homies-staging
+
+x-hardening: &hardening
+  restart: unless-stopped
+  security_opt: ["no-new-privileges:true"]
+  cap_drop: [ALL]
+  logging: {driver: json-file, options: {max-size: 10m, max-file: "5"}}
+
+services:
+  edge:
+    <<: *hardening
+    image: caddy:2.10-alpine
+    cap_add: [NET_BIND_SERVICE]
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    environment:
+      TLS: ${TLS:?}
+      SITE_HOST: ${SITE_HOST:?}
+      ADMIN_HOST: ${ADMIN_HOST:?}
+      MAIL_HOST: ${MAIL_HOST:?}
+      GATE_USER: ${GATE_USER:?}
+      GATE_HASH: ${GATE_HASH:?}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy:/data
+    depends_on:
+      web: {condition: service_healthy}
+      admin: {condition: service_healthy}
+      api: {condition: service_healthy}
+
+  web:
+    <<: *hardening
+    image: homies-web:${GIT_SHA:?}
+    environment: &front
+      API_INTERNAL_URL: http://api:8000
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?}
+      TRUST_PROXY_HOPS: "1"
+    depends_on:
+      api: {condition: service_healthy}
+
+  admin:
+    <<: *hardening
+    image: homies-admin:${GIT_SHA:?}
+    environment: *front
+    depends_on:
+      api: {condition: service_healthy}
+
+  api:
+    <<: *hardening
+    image: homies-api:${GIT_SHA:?}
+    environment:
+      ENV: staging
+      DATABASE_URL: postgresql+psycopg://homies_app:${APP_DB_PASSWORD:?}@db:5432/${DB_NAME:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?}
+      TRUST_PROXY_HOPS: "1"
+      TRUSTED_PROXY_CIDRS: '["${SUBNET:?}"]'
+      PUBLIC_WEB_BASE_URL: ${PUBLIC_ORIGIN:?}
+      MEDIA_ROOT: /media
+      LOG_FORMAT: json
+      EMAIL_PROVIDER: smtp
+      SMTP_HOST: ${SMTP_HOST:?}
+      SMTP_PORT: ${SMTP_PORT:?}
+      SMTP_USER: ${SMTP_USER:?}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:?}
+      SMTP_FROM: ${SMTP_FROM:?}
+      # The test mailbox has its own certificate; with a real provider leave MAIL_CA empty.
+      SSL_CERT_FILE: ${MAIL_CA:-}
+      SMS_PROVIDER: ${SMS_PROVIDER:-stub}
+      SMSAPI_TOKEN: ${SMSAPI_TOKEN:-}
+      SMSAPI_SENDER: ${SMSAPI_SENDER:-}
+    volumes:
+      - media:/media
+      - ./certs/ca.pem:/certs/ca.pem:ro
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import sys,urllib.request as u; sys.exit(u.urlopen('http://127.0.0.1:8000/readyz',timeout=3).status!=200)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  # One-off: deploy.sh runs it before the new release starts.
+  migrate:
+    image: homies-api:${GIT_SHA:?}
+    profiles: [job]
+    command: ["python", "-m", "app.scripts.migrate", "--allow-barrier"]
+    environment:
+      ENV: staging
+      ALEMBIC_DATABASE_URL: postgresql+psycopg://homies_migrator:${MIGRATOR_DB_PASSWORD:?}@db:5432/${DB_NAME:?}
+      DATABASE_URL: postgresql+psycopg://homies_migrator:${MIGRATOR_DB_PASSWORD:?}@db:5432/${DB_NAME:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:?}
+    depends_on:
+      db: {condition: service_healthy}
+
+  db:
+    image: postgis/postgis:16-3.4@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+      POSTGRES_DB: ${DB_NAME:?}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d $$POSTGRES_DB -h 127.0.0.1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Encrypted copy of the database and the photos, every night at 02:30 UTC and once at start.
+  backup:
+    <<: *hardening
+    cap_add: [DAC_OVERRIDE]
+    image: postgis/postgis:16-3.4@sha256:44126d872ac91993766c341e369c539e8196614321765d36a6f1bab0419a5fa5
+    entrypoint: ["bash", "/backup.sh"]
+    environment:
+      PGHOST: db
+      PGUSER: postgres
+      PGPASSWORD: ${DB_PASSWORD:?}
+      PGDATABASE: ${DB_NAME:?}
+      BACKUP_KEY: ${BACKUP_KEY:?}
+      KEEP_DAYS: "14"
+    volumes:
+      - ./backup.sh:/backup.sh:ro
+      - ./backups:/backups
+      - media:/media:ro
+    depends_on:
+      db: {condition: service_healthy}
+
+  # Test mailbox: every e-mail the system sends lands here and goes nowhere else.
+  mail:
+    <<: *hardening
+    image: axllent/mailpit:v1.27
+    environment:
+      MP_SMTP_AUTH: "${SMTP_USER:?}:${SMTP_PASSWORD:?}"
+      MP_SMTP_TLS_CERT: /certs/mail.pem
+      MP_SMTP_TLS_KEY: /certs/mail.key
+      MP_SMTP_REQUIRE_STARTTLS: "true"
+      MP_MAX_MESSAGES: "500"
+    volumes:
+      - ./certs:/certs:ro
+
+networks:
+  default:
+    ipam: {config: [{subnet: "${SUBNET:?}"}]}
+
+volumes:
+  pgdata:
+  media:
+  caddy:

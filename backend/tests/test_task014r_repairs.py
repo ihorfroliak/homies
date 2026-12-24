@@ -303,8 +303,8 @@ class _RefusingSMTP:
     def __exit__(self, *a):
         return False
 
-    def starttls(self):
-        pass
+    def starttls(self, *, context):
+        assert context.check_hostname and context.verify_mode  # LAUNCH: who answers is checked
 
     def login(self, *a):
         pass
